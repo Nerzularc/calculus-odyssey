@@ -1,0 +1,49 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 200 232" role="img" aria-label="Kapiten Miu (idle)" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="miuFur" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#ffc178"/><stop offset=".7" stop-color="#f39436"/><stop offset="1" stop-color="#d9721f"/></radialGradient>
+    <linearGradient id="miuHat-idle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3d75"/><stop offset="1" stop-color="#141d40"/></linearGradient>
+    <linearGradient id="miuBrass-idle" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset="1" stop-color="#b9791a"/></linearGradient>
+  </defs>
+  <ellipse cx="100" cy="224" rx="56" ry="7" fill="#000" opacity=".22"/>
+  <g class="m-body">
+    <g class="m-tail"><path d="M134 192 C176 196 188 160 176 134 C170 122 158 126 162 138 C170 158 160 178 132 178 Z" fill="url(#miuFur)"/>
+      <path d="M170 140 l10 -4 M174 156 l11 -1 M168 172 l9 4" stroke="#c4621a" stroke-width="4" stroke-linecap="round"/></g>
+    <path d="M62 218 C54 172 70 142 100 140 C130 142 146 172 138 218 Z" fill="url(#miuFur)"/>
+    <path d="M70 160 l12 4 M68 176 l12 2 M130 160 l-12 4 M132 176 l-12 2" stroke="#c4621a" stroke-width="4" stroke-linecap="round"/>
+    <ellipse cx="100" cy="190" rx="25" ry="27" fill="#fde6c4"/>
+    
+    <ellipse cx="80" cy="218" rx="15" ry="8" fill="#fde6c4"/><ellipse cx="120" cy="218" rx="15" ry="8" fill="#fde6c4"/>
+    
+    <g transform="rotate(-32 140 168)"><rect x="128" y="160" width="56" height="13" rx="3" fill="url(#miuBrass-idle)" stroke="#8a5a12" stroke-width="1.5"/>
+      <rect x="150" y="158" width="4" height="17" fill="#8a5a12"/><rect x="180" y="156" width="10" height="21" rx="3" fill="#5b4024"/><ellipse cx="190" cy="166.5" rx="3" ry="9" fill="#9fe3ff"/></g>
+    <circle cx="138" cy="170" r="11" fill="url(#miuFur)"/>
+    <ellipse cx="70" cy="182" rx="11" ry="10" fill="url(#miuFur)"/>
+    
+    <g class="m-head">
+      <path d="M48 74 L56 24 L90 54 Z" fill="url(#miuFur)"/><path d="M57 62 L61 36 L80 54 Z" fill="#f6a4b0"/>
+      <path d="M152 74 L144 24 L110 54 Z" fill="url(#miuFur)"/><path d="M143 62 L139 36 L120 54 Z" fill="#f6a4b0"/>
+      <ellipse cx="100" cy="96" rx="58" ry="50" fill="url(#miuFur)"/>
+      <path d="M92 50 l2 12 M100 48 v13 M108 50 l-2 12" stroke="#c4621a" stroke-width="4" stroke-linecap="round"/>
+      <path d="M44 96 l12 2 M44 106 l12 -1 M156 96 l-12 2 M156 106 l-12 -1" stroke="#c4621a" stroke-width="3.5" stroke-linecap="round"/>
+      <ellipse cx="100" cy="116" rx="27" ry="19" fill="#fde6c4"/>
+      <ellipse cx="64" cy="112" rx="9" ry="5.5" fill="#f37a8c" opacity=".45"/><ellipse cx="136" cy="112" rx="9" ry="5.5" fill="#f37a8c" opacity=".45"/>
+      <g class="m-eyes">
+    <ellipse cx="78" cy="94" rx="13" ry="15" fill="#fff"/><ellipse cx="122" cy="94" rx="13" ry="15" fill="#fff"/>
+    <circle cx="80" cy="97" r="8.5" fill="#1b2340"/><circle cx="124" cy="97" r="8.5" fill="#1b2340"/>
+    <circle cx="83" cy="93" r="3.2" fill="#fff"/><circle cx="127" cy="93" r="3.2" fill="#fff"/>
+    <circle cx="77" cy="100" r="1.4" fill="#fff" opacity=".8"/><circle cx="121" cy="100" r="1.4" fill="#fff" opacity=".8"/></g>
+      <path d="M94 106 L106 106 L100 112.5 Z" fill="#e86a7c"/>
+      <path d="M90 115 Q95 121 100 115 Q105 121 110 115" fill="none" stroke="#5a2a1a" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M70 114 L40 108 M70 119 L38 122 M130 114 L160 108 M130 119 L162 122" stroke="#7a4a2a" stroke-width="1.6" stroke-linecap="round" opacity=".7"/>
+      
+      <path d="M28 60 Q100 36 172 60 Q162 46 142 45 Q136 12 100 12 Q64 12 58 45 Q38 46 28 60 Z" fill="url(#miuHat-idle)"/>
+      <path d="M28 60 Q100 36 172 60" fill="none" stroke="#e9b44c" stroke-width="4" stroke-linecap="round"/>
+      <path d="M60 42 Q100 30 140 42" fill="none" stroke="#e9b44c" stroke-width="2" opacity=".7"/>
+      <path d="M100 20 l3.5 8 8.5 3.5 -8.5 3.5 -3.5 8 -3.5 -8 -8.5 -3.5 8.5 -3.5z" fill="#fdf1d0"/>
+      
+    </g>
+  </g>
+  
+  
+  
+</svg>
