@@ -91,13 +91,13 @@ function show(inp) {
   if (!panel) build();
   target = inp;
   panel.hidden = false;
-  document.body.classList.add('mk-open');
+  document.body.classList.add('mk-open'); document.documentElement.classList.add('mk-open');
   // pastikan kolom terlihat di atas papan
   setTimeout(() => inp.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
 }
 function hide() {
   if (panel) panel.hidden = true;
-  document.body.classList.remove('mk-open');
+  document.body.classList.remove('mk-open'); document.documentElement.classList.remove('mk-open');
 }
 
 /** Pasang sekali di awal aplikasi. getMode() membaca pengaturan profil ('auto' | 'on' | 'off'). */

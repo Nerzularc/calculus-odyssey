@@ -47,7 +47,7 @@ export function render(root, { app }) {
       <p class="muted" style="max-width:760px">Dalam 14 hari, bangun pemahaman konsep dan kemampuan memecahkan soal secara mandiri, terutama <b>turunan, aplikasi turunan, integral, dan metode cakram</b>. Program menyesuaikan diri dengan hasil tes diagnostik dan performamu. Setiap hari dipecah menjadi sesi fokus 2–3 jam yang bisa kamu atur.</p>
       <div class="days-strip">${DAYS.map((d) => `<div><b>Hari ${d.day}</b>${esc(d.title)}</div>`).join('')}</div>
     </section>
-    <footer class="section small muted">Cakupan mengikuti RPS & Diktat Kalkulus 1 ITS (2023). Penjelasan dan soal ditulis baru; pola soal tambahan terinspirasi MIT OpenCourseWare 18.01 dan OpenStax Calculus Vol. 1 (CC BY-NC-SA 4.0). Lihat <code>references/sources.md</code>.</footer>
+    <footer class="section small muted">Cakupan mengikuti RPS & Diktat Kalkulus 1 ITS (2023). Penjelasan dan soal ditulis baru; pola soal tambahan terinspirasi MIT OpenCourseWare 18.01 dan OpenStax Calculus Vol. 1 (CC BY-NC-SA 4.0). Lihat <code>references/sources.md</code>. · <a href="privacy.html">Kebijakan Privasi</a></footer>
   </div>`;
   root.querySelectorAll('[data-start]').forEach((a) => a.addEventListener('click', () => app.store.update((st) => { st.started = true; })));
 }

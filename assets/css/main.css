@@ -96,6 +96,7 @@ math[display='block'] { margin: 0.6em 0; overflow-x: auto; overflow-y: hidden; p
 .content.wide { max-width: none; }
 
 .bottom-nav { display: none; }
+.exam-mnav { display: none; }
 
 /* ---------- Cards ---------- */
 .card {
@@ -428,6 +429,20 @@ hr.soft { border: 0; height: 1px; background: rgba(255, 255, 255, 0.08); margin:
 .notice { padding: 12px 16px; border-radius: 12px; background: rgba(46, 196, 182, 0.1); border: 1px solid rgba(46, 196, 182, 0.3); font-size: 0.9rem; }
 .src-tag { font-size: 0.75rem; color: var(--ink-700); font-style: italic; }
 
+
+/* ---------- Tata letak kartu pahlawan & pengaman lebar ---------- */
+.dash-hero { display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; }
+.dash-actions { display: grid; gap: 10px; min-width: 240px; }
+.hero-card { display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; }
+.grid > *, .main, .content, .dash-hero > *, .hero-card > *, .map-wrap > *, .lab > *, .exam-grid > * { min-width: 0; }
+.input, select { max-width: 100%; }
+.kv dd, .kv dt { min-width: 0; overflow-x: auto; overflow-y: hidden; }
+.spread > *, .row > select, .row > .input { min-width: 0; max-width: 100%; }
+math[display="block"] { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.qstatement, .solution, .speech, .hint, .feedback, .part-label { overflow-wrap: break-word; }
+.qstatement math, .solution math { max-width: 100%; }
+img, svg, canvas, video { max-width: 100%; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   .map-wrap { grid-template-columns: 1fr; }
@@ -468,6 +483,81 @@ hr.soft { border: 0; height: 1px; background: rgba(255, 255, 255, 0.08); margin:
   .qstatement { font-size: 1.04rem; }
 }
 
+
+/* ---------- Ponsel (≤ 860px) ---------- */
+@media (max-width: 860px) {
+  .dash-hero { grid-template-columns: 76px 1fr; gap: 12px 14px; }
+  .dash-hero .miu { width: 76px !important; }
+  .dash-hero h1 { font-size: 1.6rem; }
+  .dash-actions { grid-column: 1 / -1; min-width: 0; grid-template-columns: 1fr 1fr; }
+  .dash-actions .btn:first-child { grid-column: 1 / -1; }
+  .hero-card { grid-template-columns: 64px 1fr; gap: 12px; }
+  .hero-card .miu { width: 64px !important; }
+  .hero-card h1 { font-size: 1.5rem; }
+  .topbar { gap: 8px; }
+  .page-title { font-size: 1.05rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; }
+  #top-stats { flex: none; gap: 6px; }
+  .stat-pill { padding: 5px 9px; font-size: .8rem; }
+  .stat-pill .xpbar { width: 40px; }
+  h1 { font-size: 1.7rem; line-height: 1.15; }
+  h2 { font-size: 1.3rem; }
+  .card { padding: 16px; border-radius: 18px; }
+  /* tabel: geser horizontal di dalam kartunya sendiri, bukan seluruh halaman */
+  table.tbl { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .tbl th, .tbl td { white-space: normal; min-width: 72px; }
+  .stepper { scroll-snap-type: x mandatory; padding-bottom: 6px; }
+  .stepper button { min-width: 0; flex: 0 0 auto; scroll-snap-align: start; }
+  .stepper button:not(.on) .lbl { display: none; }
+  .row { flex-wrap: wrap; }
+  .spread { flex-wrap: wrap; gap: 8px; }
+  .qactions { gap: 8px; }
+  .qactions .btn { flex: 1 1 auto; }
+  .qactions [data-act=next] { flex-basis: 100%; }
+  .choice { min-height: 48px; }
+  .keypad { overflow-x: auto; flex-wrap: nowrap; }
+  .misc-row { flex-direction: column; }
+  .modal { width: calc(100vw - 24px); max-height: calc(100dvh - 40px); overflow-y: auto; }
+  /* ujian: bilah ringkas menempel di atas (timer, ragu-ragu, kumpulkan, nomor soal) */
+  .exam-grid > aside { order: -1; position: sticky !important; top: 54px !important; z-index: 20; display: grid; grid-template-columns: auto 1fr auto; gap: 8px 10px; align-items: center; padding: 10px 12px; background: rgba(12, 22, 52, 0.97); backdrop-filter: blur(8px); box-shadow: 0 8px 20px rgba(0, 0, 0, .35); }
+  .exam-grid > aside > div.small.muted, .exam-grid > aside > .row { display: none; }
+  .exam-grid > aside .timer { font-size: 1.5rem; margin: 0; grid-column: 1; grid-row: 1; }
+  .exam-grid > aside #flag { grid-column: 2; grid-row: 1; justify-self: end; width: auto !important; margin: 0 !important; }
+  .exam-grid > aside #submit { grid-column: 3; grid-row: 1; width: auto !important; margin: 0 !important; padding: 8px 14px; }
+  .exam-grid > aside .qnav { grid-column: 1 / -1; grid-row: 2; display: flex; overflow-x: auto; gap: 6px; flex-wrap: nowrap; }
+  .exam-grid > aside .qnav button { flex: none; }
+  .exam-mnav { display: flex; justify-content: space-between; margin-top: 12px; }
+  .exam-mnav .btn { flex: 1; }
+}
+@media (max-width: 520px) {
+  .dash-actions { grid-template-columns: 1fr; }
+  .content { padding: 14px 12px 100px; }
+  .pill-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .pill-tabs > * { flex: none; }
+  .g4 .big { font-size: 1.6rem; }
+}
+
+@media (max-width: 520px) {
+  /* Miu mentor: kecil di atas gelembung, gelembung selebar kartu */
+  .mentor { flex-direction: column; gap: 6px; }
+  .mentor .miu { width: 56px; }
+  .mentor .speech { width: 100%; box-sizing: border-box; }
+  .mentor .speech::before { left: 22px; top: -8px; border: 8px solid transparent; border-bottom-color: rgba(255, 255, 255, 0.06); border-top: 0; }
+  .parch .mentor .speech::before { border-bottom-color: rgba(255, 255, 255, 0.55); }
+  .hero-card { grid-template-columns: 52px 1fr; }
+  .hero-card .miu { width: 52px !important; }
+  .tile { gap: 10px; }
+  .tile .ico { width: 38px; height: 38px; font-size: 1.15rem; border-radius: 12px; }
+  .tile .big { font-size: 1.35rem; }
+  /* Miu dok hanya muncul saat berbicara, agar tidak menutupi konten */
+  .miu-dock:has(.bubble[hidden]) { display: none; }
+  .miu-dock .bubble { max-width: calc(100vw - 90px); }
+}
+@media (pointer: coarse) {
+  .btn.sm { min-height: 38px; }
+  input[type=checkbox], input[type=radio] { width: 20px; height: 20px; }
+  .input, select.input, textarea.input { font-size: 16px; } /* cegah zoom otomatis iOS */
+}
+
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
@@ -498,6 +588,7 @@ hr.soft { border: 0; height: 1px; background: rgba(255, 255, 255, 0.08); margin:
 .mathkeys .mk-enter { background: #f0be50; color: #2b2117; }
 .mathkeys .mk-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 body.mk-open { padding-bottom: 260px; }
+html.mk-open { scroll-padding-bottom: 280px; }
 body.mk-open .miu-dock { display: none; }
 
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }

@@ -80,12 +80,12 @@ function runExam(root, app) {
     <aside class="card" style="position:sticky;top:76px;align-self:start"><div class="small muted">${esc(ex.label)}</div><div class="timer" id="clock" aria-live="off"></div>
       <div class="small muted" style="margin-bottom:10px">sisa waktu</div><div class="qnav" id="qnav"></div>
       <div class="row" style="margin-top:12px"><button class="btn sm" id="prev">‹ Sebelumnya</button><button class="btn sm" id="next">Berikutnya ›</button></div>
-      <button class="btn sm" id="flag" style="width:100%;margin-top:8px">⚑ Tandai ragu-ragu</button>
+      <button class="btn sm" id="flag" style="width:100%;margin-top:8px">⚑ Ragu-ragu</button>
       <button class="btn coral" id="submit" style="width:100%;margin-top:12px">Kumpulkan</button></aside></div>`;
   const answered = (i) => { const a = app.s.activeExam?.answers[i]; return a != null && a !== '' && !(Array.isArray(a) && a.every((x) => x == null || x === '')); };
   const nav = () => {
     root.querySelector('#qnav').innerHTML = qs.map((_, i) => `<button class="${answered(i) ? 'ans' : ''} ${i === cur ? 'cur' : ''} ${app.s.activeExam?.flags[i] ? 'flag' : ''}" data-q="${i}" aria-label="Soal ${i + 1}">${i + 1}</button>`).join('');
-    root.querySelector('#flag').textContent = app.s.activeExam?.flags[cur] ? '⚑ Hapus tanda' : '⚑ Tandai ragu-ragu';
+    root.querySelector('#flag').textContent = app.s.activeExam?.flags[cur] ? '⚑ Hapus tanda' : '⚑ Ragu-ragu';
   };
   const show = (i) => {
     cur = Math.max(0, Math.min(qs.length - 1, i));
@@ -93,6 +93,7 @@ function runExam(root, app) {
       mode: 'exam', value: app.s.activeExam.answers[cur], progress: `Soal ${cur + 1}/${qs.length}`, acc: app.acc(),
       onChange: (r) => { app.store.update((st) => { st.activeExam.answers[cur] = r; }); nav(); },
     });
+    root.querySelector('#qhost').insertAdjacentHTML('beforeend', `<div class="row exam-mnav"><button class="btn" data-q="${cur - 1}" ${cur ? '' : 'disabled'}>‹ Sebelumnya</button><button class="btn primary" data-q="${cur + 1}" ${cur < qs.length - 1 ? '' : 'disabled'}>Berikutnya ›</button></div>`);
     nav();
   };
   const finish = () => {
@@ -150,7 +151,7 @@ function results(root, app, idx) {
   const r = cfg ? readiness(app.s, cfg.topics) : null;
   const topics = Object.entries(e.byTopic).map(([t, v]) => ({ t, p: v.earned / v.total, ...v })).sort((a, b) => a.p - b.p);
   const weak = topics.filter((x) => x.p < 0.6);
-  root.innerHTML = `<div class="card" style="display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center">${miuEl(e.pct >= 80 ? 'celebrate' : e.pct >= 55 ? 'happy' : 'encourage', app.acc()).replace('class="miu', 'style="width:110px" class="miu')}
+  root.innerHTML = `<div class="card hero-card">${miuEl(e.pct >= 80 ? 'celebrate' : e.pct >= 55 ? 'happy' : 'encourage', app.acc()).replace('class="miu', 'style="width:110px" class="miu')}
       <div><div class="small muted">${esc(e.label)} · ${fmtDate(e.at)} · ${Math.round(e.durationMs / 60000)} menit</div><h1 style="margin:2px 0">${e.style === 'uraian' ? `Nilai ${e.pct}/100` : `Skor ${e.pct}%`} <span class="muted" style="font-size:.6em">(${e.style === 'uraian' ? `${e.total} nomor uraian, dinilai per langkah` : `${e.score}/${e.total}`})</span></h1>
       ${r ? `<p style="margin:0">Estimasi kesiapan berbasis bukti: <b>${r.pct}% · ${esc(r.band)}</b>. ${r.caution ? esc(r.caution) : ''} <span class="muted small">(gabungan penguasaan topik, akurasi terbaru, dan hasil simulasi; bukan janji nilai.)</span></p>` : ''}</div></div>
     <div class="grid g2" style="margin-top:18px">
@@ -181,7 +182,7 @@ function islandChallenge(root, app, islandId, kind) {
   const name = kind === 'mini' ? isl.miniboss : isl.boss;
   let k = 0;
   const res = [];
-  root.innerHTML = `<div class="card" style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:linear-gradient(120deg,rgba(239,123,98,.25),rgba(26,44,92,.7))">${miuEl('thinking', app.acc()).replace('class="miu', 'style="width:90px" class="miu')}
+  root.innerHTML = `<div class="card hero-card" style="background:linear-gradient(120deg,rgba(239,123,98,.25),rgba(26,44,92,.7))">${miuEl('thinking', app.acc()).replace('class="miu', 'style="width:90px" class="miu')}
     <div><div class="small muted">${esc(isl.name)} · ${kind === 'mini' ? 'Mini-boss' : 'Boss pulau'}</div><h1 style="margin:0">${kind === 'mini' ? '🦀' : '🐉'} ${esc(name)}</h1>
     <p class="small" style="margin:4px 0 0">${ch.questions.length} soal tanpa petunjuk, satu kesempatan per soal. Menang jika minimal ${ch.pass} benar${ch.mustFirst ? ' <b>dan soal boss multi-langkah (soal pertama) terjawab benar seluruhnya</b>' : ''}.</p></div></div>
     <div class="qprogress" id="qp" style="margin-top:14px">${ch.questions.map(() => '<i></i>').join('')}</div><div id="qhost" style="margin-top:14px"></div>`;

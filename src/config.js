@@ -6,8 +6,8 @@
 //   SUPABASE_KEY  : publishable key (sb_publishable_...) atau anon key lama.
 // Kunci publishable AMAN berada di kode frontend SELAMA Row Level Security aktif (lihat supabase/schema.sql).
 // JANGAN PERNAH menaruh secret key / service_role key di sini.
-export const SUPABASE_URL = 'https://olnefcfhoxsaytefmlwy.supabase.co';
-export const SUPABASE_KEY = 'sb_publishable_Zvb5KYEUl2IExPNoF6huEA_JBH0eHqG';
+export const SUPABASE_URL = '';
+export const SUPABASE_KEY = '';
 
 // SDK dimuat dari CDN hanya ketika cloud aktif (tetap tanpa build step).
 export const SUPABASE_SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';

@@ -41,7 +41,9 @@ export function render(root, { app, params }) {
 
   function renderStepper() {
     const d = done();
-    root.querySelector('#stepper').innerHTML = STAGES.map(([n, ic], i) => `<button role="tab" aria-selected="${i === stage}" class="${i === stage ? 'on' : ''} ${d[i + 1] ? 'done' : ''}" data-stage="${i}"><span class="n">${d[i + 1] ? '✓' : i + 1}</span>${ic} ${n}</button>`).join('');
+    root.querySelector('#stepper').innerHTML = STAGES.map(([n, ic], i) => `<button role="tab" aria-selected="${i === stage}" class="${i === stage ? 'on' : ''} ${d[i + 1] ? 'done' : ''}" data-stage="${i}"><span class="n">${d[i + 1] ? '✓' : i + 1}</span>${ic} <span class="lbl">${n}</span></button>`).join('');
+    const sp = root.querySelector('#stepper'), on = sp.querySelector('.on');
+    if (on && sp.scrollWidth > sp.clientWidth) sp.scrollLeft = on.offsetLeft - sp.clientWidth / 2 + on.offsetWidth / 2;
   }
   const nextBtn = (label = 'Lanjut ke tahap berikutnya ➜') => `<div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" data-go="${stage + 1}">${label}</button></div>`;
 

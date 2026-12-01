@@ -22,14 +22,14 @@ export function render(root, { app }) {
     const today = s.log[dayKey()] || { att: 0, ok: 0, ms: 0 };
     const name = s.profile.name ? `, Kapten ${esc(s.profile.name)}` : ', Kapten';
     root.innerHTML = `
-    <div class="card" style="display:grid;grid-template-columns:auto 1fr auto;gap:20px;align-items:center;background:linear-gradient(120deg,rgba(27,154,170,.25),rgba(26,44,92,.7))">
+    <div class="card dash-hero" style="background:linear-gradient(120deg,rgba(27,154,170,.25),rgba(26,44,92,.7))">
       ${miuEl(dueTopics(s).length ? 'thinking' : 'idle', app.acc(), '').replace('class="miu', 'style="width:110px" class="miu')}
       <div><h1 style="margin:0">Ahoy${name}!</h1>
         <p class="muted" style="margin:4px 0 10px">${esc(pickLine(MIU.greet, new Date().getDate()))}</p>
         <div class="row"><span class="chip gold">Level ${L.level} · ${esc(titleOf(L.level))}</span><span class="chip teal">${s.xp} XP</span>${day ? `<span class="chip">📅 Kampanye hari ${day}/14</span>` : ''}</div>
         <div class="bar gold" style="margin-top:10px;max-width:420px" title="${L.into}/${L.need} XP menuju level berikutnya"><i style="width:${Math.round((L.into / L.need) * 100)}%"></i></div>
         <div class="small muted">${L.need - L.into} XP lagi menuju Level ${L.level + 1}</div></div>
-      <div style="display:grid;gap:10px;min-width:240px">
+      <div class="dash-actions">
         ${nxt ? `<a class="btn primary" href="#/learn/${nxt.id}">📜 Lanjut: ${esc(nxt.name)}</a>` : ''}
         <a class="btn teal" href="#/arena?mode=daily">⚔️ Latihan Harian</a>
         ${day ? `<a class="btn" href="#/campaign">📅 Misi Hari ${day}</a>` : `<a class="btn" href="#/campaign">📅 Mulai Kampanye 14 Hari</a>`}
