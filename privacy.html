@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kebijakan Privasi · Calculus Odyssey</title>
+  <meta name="description" content="Kebijakan privasi Calculus Odyssey: data apa yang disimpan, untuk apa, dan cara menghapusnya.">
+  <link rel="icon" href="assets/img/icon.svg">
+  <style>
+    :root { color-scheme: light; }
+    body { margin: 0; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: #2b2117; background: #f6efe0; }
+    main { max-width: 760px; margin: 0 auto; padding: 40px 22px 64px; }
+    h1 { font-size: 2rem; margin: 0 0 4px; color: #12204a; }
+    h2 { font-size: 1.2rem; margin: 30px 0 8px; color: #12204a; }
+    .muted { color: #6b5d4b; font-size: .92rem; }
+    table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: .95rem; }
+    th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid #ddd0b8; }
+    th { background: #efe4cd; }
+    a { color: #0f7f77; }
+    .box { background: #fffaf0; border: 1px solid #e3d5b9; border-radius: 12px; padding: 12px 16px; }
+  </style>
+</head>
+<body>
+<main>
+  <p><a href="./">← Kembali ke Calculus Odyssey</a></p>
+  <h1>Kebijakan Privasi</h1>
+  <p class="muted">Calculus Odyssey · berlaku sejak 1 Desember 2026</p>
+
+  <div class="box">
+    <b>Ringkasnya:</b> aplikasi bisa dipakai penuh tanpa akun, dan progres tersimpan di perangkatmu sendiri. Kalau kamu memilih masuk akun, kami menyimpan email, nama dari akun Google (jika memakai Google), dan progres belajarmu agar bisa disinkronkan antarperangkat. Data tidak dijual, tidak dipakai untuk iklan, dan tidak diolah oleh AI.
+  </div>
+
+  <h2>1. Siapa pengelolanya</h2>
+  <p>Calculus Odyssey adalah aplikasi belajar Kalkulus 1 yang dikelola oleh <b>[NAMA PENGELOLA]</b>. Pertanyaan atau permintaan terkait data dapat dikirim ke <b>[EMAIL KONTAK]</b>.</p>
+
+  <h2>2. Data yang disimpan</h2>
+  <table>
+    <tr><th>Situasi</th><th>Data</th><th>Tempat penyimpanan</th></tr>
+    <tr><td>Tanpa akun (mode tamu)</td><td>Progres belajar: topik, jawaban benar/salah, XP, jurnal kesalahan, pengaturan</td><td>Hanya di peramban perangkatmu (localStorage). Tidak dikirim ke server kami.</td></tr>
+    <tr><td>Masuk dengan email</td><td>Alamat email dan password (disimpan dalam bentuk terenkripsi oleh penyedia autentikasi), serta progres belajar</td><td>Supabase (server Singapura)</td></tr>
+    <tr><td>Masuk dengan Google</td><td>Email, nama, dan foto profil dasar yang diberikan Google, serta progres belajar. Kami tidak mengakses Gmail, Drive, kontak, atau data Google lain.</td><td>Supabase (server Singapura)</td></tr>
+    <tr><td>Kru Kapal (opsional)</td><td>Nama panggilan yang kamu pilih dan ringkasan mingguan: jumlah soal benar, review, soal uraian, dan menit belajar</td><td>Supabase, hanya terlihat oleh anggota kru yang sama</td></tr>
+    <tr><td>Pilot penelitian (opsional, perlu persetujuan)</td><td>Kode peserta acak (misalnya P-AB12CD) dan log kegiatan belajar: soal yang dikerjakan, benar/salah, pemakaian petunjuk, skor tes, dan waktu. Tidak berisi nama atau email.</td><td>Di perangkatmu; dikirim ke Supabase hanya jika kamu mencentang persetujuan dan sedang masuk akun</td></tr>
+  </table>
+
+  <h2>3. Untuk apa data dipakai</h2>
+  <ul>
+    <li>Menyimpan dan menyinkronkan progres belajarmu antarperangkat.</li>
+    <li>Menampilkan target bersama di Kru Kapal (tanpa papan peringkat).</li>
+    <li>Jika kamu ikut pilot: mengevaluasi apakah aplikasi membantu pemahaman Kalkulus. Hasil penelitian hanya dilaporkan dalam bentuk agregat, tanpa identitas.</li>
+  </ul>
+  <p>Kami tidak menjual data, tidak memasang iklan atau pelacak iklan, dan tidak memakai data untuk melatih model AI.</p>
+
+  <h2>4. Pihak ketiga</h2>
+  <ul>
+    <li><b>Supabase</b>: basis data dan autentikasi akun.</li>
+    <li><b>Google</b>: hanya bila kamu memilih “Lanjutkan dengan Google”.</li>
+    <li><b>GitHub Pages</b>: menyajikan berkas website.</li>
+    <li><b>Google Fonts</b> dan <b>jsDelivr</b>: menyajikan huruf dan pustaka Supabase. Seperti website pada umumnya, layanan ini menerima alamat IP peramban saat berkas dimuat.</li>
+  </ul>
+
+  <h2>5. Keamanan</h2>
+  <p>Setiap baris data di Supabase dilindungi Row Level Security: akun hanya bisa membaca dan mengubah datanya sendiri (dan, untuk kru, ringkasan kru tempat ia bergabung). Kunci rahasia server tidak pernah disimpan di kode website.</p>
+
+  <h2>6. Hak dan pilihanmu</h2>
+  <ul>
+    <li><b>Ekspor:</b> unduh seluruh progres (JSON) di Pengaturan, dan log pilot (CSV/JSON) di halaman Pilot &amp; Data.</li>
+    <li><b>Hapus di perangkat:</b> “Hapus semua progres” di Pengaturan, atau “Keluar &amp; hapus data di perangkat ini” di halaman Akun.</li>
+    <li><b>Berhenti ikut pilot:</b> hapus centang persetujuan kapan saja; unggahan berikutnya berhenti.</li>
+    <li><b>Keluar dari kru:</b> tombol “Keluar dari kru” di halaman Kru Kapal.</li>
+    <li><b>Hapus akun dan data di server:</b> kirim permintaan ke <b>[EMAIL KONTAK]</b> dari email akunmu; permintaan diproses paling lambat 14 hari.</li>
+  </ul>
+
+  <h2>7. Penyimpanan</h2>
+  <p>Data akun disimpan selama akun aktif. Data pilot disimpan sampai penelitian selesai, lalu dihapus atau dianonimkan sepenuhnya. Proyek yang tidak lagi dikelola akan dihapus beserta datanya.</p>
+
+  <h2>8. Perubahan</h2>
+  <p>Jika kebijakan ini berubah, tanggal di bagian atas akan diperbarui. Perubahan penting juga diberitahukan di dalam aplikasi.</p>
+</main>
+</body>
+</html>
