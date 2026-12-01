@@ -298,6 +298,19 @@ math[display='block'] { margin: 0.6em 0; overflow-x: auto; overflow-y: hidden; p
 .part-label { font-weight: 700; margin-bottom: 6px; }
 .part.ok .part-label::after { content: ' ✓'; color: #2f9e63; }
 .part.no .part-label::after { content: ' ✗'; color: #d3573e; }
+/* Mode uraian */
+.rubric-note { margin-bottom: 4px; }
+.part.step { transition: opacity .2s; }
+.part.step.locked { opacity: .45; }
+.chip.pts { font-size: .72rem; padding: 1px 8px; vertical-align: middle; background: rgba(240, 190, 80, .25); border-color: rgba(176, 128, 30, .45); color: #6b4a08; }
+.step-note { margin-top: 6px; padding: 8px 10px; border-radius: 10px; font-size: .92rem; }
+.step-note.ok { background: #dcf5e6; border: 1px solid #8fd6ad; }
+.step-note.no { background: #fde6df; border: 1px solid #f0a896; }
+.step-note.info { background: #e4f1fb; border: 1px solid #a7c9e6; }
+.tbl.rubric { margin-top: 10px; font-size: .92rem; background: rgba(255,255,255,.55); }
+.tbl.rubric tr.ok td:last-child { color: #23784a; }
+.tbl.rubric tr.no td:last-child { color: #b5452f; }
+.tbl.rubric tfoot td { font-weight: 800; border-top: 2px solid rgba(43,33,23,.25); }
 .order-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .order-list li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(255, 255, 255, 0.7); border: 1px solid rgba(43, 33, 23, 0.15); }
 .order-list li .n { font-weight: 800; color: #a26a12; width: 20px; }
@@ -465,3 +478,26 @@ hr.soft { border: 0; height: 1px; background: rgba(255, 255, 255, 0.08); margin:
   .side, .topbar, .bottom-nav, .miu-dock { display: none !important; }
   .shell { display: block; }
 }
+#view:focus, #view:focus-visible { outline: none; }
+
+.style-pick { border: 0; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+.radio-card { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(43,33,23,.18); background: rgba(255,255,255,.5); cursor: pointer; }
+.radio-card:has(input:checked) { border-color: var(--teal-500, #1f9e94); box-shadow: 0 0 0 2px rgba(31,158,148,.25); }
+.radio-card input { margin-top: 4px; }
+.misc-row { display: flex; gap: 12px; justify-content: space-between; align-items: flex-start; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line, rgba(255,255,255,.12)); }
+.misc-row.due { border-color: rgba(240, 190, 80, .7); background: rgba(240, 190, 80, .08); }
+.misc-row.done { opacity: .65; }
+
+/* Papan ketik matematika (ponsel) */
+.mathkeys { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: #12204a; border-top: 1px solid rgba(255,255,255,.15); box-shadow: 0 -8px 24px rgba(0,0,0,.35); padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); user-select: none; -webkit-user-select: none; }
+.mathkeys .mk-top { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+.mathkeys .mk-tabs { display: flex; gap: 6px; }
+.mathkeys button { font: 600 1.05rem/1 var(--font-body, system-ui); color: #f4ead5; background: #223469; border: 1px solid rgba(255,255,255,.12); border-radius: 10px; min-height: 44px; padding: 0 10px; touch-action: manipulation; }
+.mathkeys button:active { background: #2f4a8f; }
+.mathkeys .mk-tabs button.on { background: #1f9e94; color: #08201e; }
+.mathkeys .mk-enter { background: #f0be50; color: #2b2117; }
+.mathkeys .mk-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+body.mk-open { padding-bottom: 260px; }
+body.mk-open .miu-dock { display: none; }
+
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }

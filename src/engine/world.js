@@ -1,6 +1,7 @@
 // Dunia RPG: pembukaan pulau, kelengkapan pulau, boss, dan pemilihan soal adaptif.
 import { ISLANDS, ISLAND, TOPIC, TOPICS, QUESTIONS, questionsOfTopic, questionsOfIsland, bossOfIsland, instantiate, prereqChain } from '../data/bank.js';
-import { recentAccuracy, dueTopics, grantXp, checkAchievements, MASTERY } from './progress.js';
+import { recentAccuracy, dueTopics, grantXp, checkAchievements, MASTERY, misconceptionTopics } from './progress.js';
+import { familyOf } from '../data/misconceptions.js';
 import { shuffle, mulberry32 } from '../math/numeric.js';
 
 export function islandProgress(state, islandId) {
@@ -62,7 +63,7 @@ export function buildIslandChallenge(islandId, kind, seed = Date.now()) {
   const pool = questionsOfIsland(islandId);
   const vary = (q) => (q.gen ? instantiate(q, Math.floor(rnd() * 1e6) + 1) : instantiate(q));
   if (kind === 'mini') {
-    const qs = shuffle(rnd, pool.filter((q) => q.level >= 2 && q.fmt !== 'multi'));
+    const qs = shuffle(rnd, pool.filter((q) => q.level >= 2 && q.fmt !== 'multi' && q.fmt !== 'uraian' && !q.custom));
     const picked = [];
     for (const t of ISLAND[islandId].topics) { const q = qs.find((x) => x.topic === t && !picked.includes(x)); if (q) picked.push(q); }
     while (picked.length < 4 && qs.length) { const q = qs.shift(); if (!picked.includes(q)) picked.push(q); }
@@ -103,6 +104,11 @@ export function pickQuestion(state, opts = {}) {
   let pool = topics.flatMap((t) => questionsOfTopic(t));
   if (opts.levels) pool = pool.filter((q) => opts.levels.includes(q.level));
   if (opts.formats) pool = pool.filter((q) => opts.formats.includes(q.fmt));
+  if (opts.family) {
+    // Latihan miskonsepsi: utamakan soal yang langkahnya memuat miskonsepsi itu (separuh peluang).
+    const fam = pool.filter((q) => q.parts?.some((p) => familyOf(p.tag) === opts.family));
+    if (fam.length && rnd() < 0.5) pool = fam;
+  }
   if (opts.exclude) pool = pool.filter((q) => !opts.exclude.has(q.id));
   if (!pool.length) return null;
   const weights = pool.map((q) => {
@@ -110,6 +116,8 @@ export function pickQuestion(state, opts = {}) {
     const score = ts?.score || 0;
     const target = score < 3 ? 1 : score < 6 ? 2 : 3;
     let w = 1 / (1 + Math.abs(q.level - target));
+    // Soal uraian panjang: jarang muncul di sesi campuran, kecuali sesi uraian memintanya.
+    if (q.fmt === 'uraian' && !opts.formats?.includes('uraian')) w *= 0.25;
     const seen = state.seen[q.id] || 0;
     w *= seen === 0 ? 3 : 1 / (1 + seen);
     if (state.mistakes.some((m) => !m.resolved && m.baseId === q.id)) w *= 2.5;
@@ -136,6 +144,10 @@ export function modeTopics(state, mode, ctx = {}) {
   if (mode === 'review') {
     const due = dueTopics(state);
     return due.length ? due : null;
+  }
+  if (mode === 'misc' && ctx.tag) {
+    const t = misconceptionTopics(state, ctx.tag);
+    return t.length ? t : null;
   }
   if (mode === 'mixed') {
     const touched = Object.keys(state.topics);

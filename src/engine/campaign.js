@@ -48,7 +48,7 @@ export function buildDiagnostic(seed = 7) {
   const rnd = mulberry32(seed);
   const out = [];
   for (const isl of ['fondasi', 'fungsi', 'limit', 'turunan', 'ekstrem', 'integral', 'putar']) {
-    const pool = shuffle(rnd, QUESTIONS.filter((q) => ISLAND[isl].topics.includes(q.topic) && q.level <= 2 && ['mc', 'num', 'expr', 'list'].includes(q.fmt)));
+    const pool = shuffle(rnd, QUESTIONS.filter((q) => ISLAND[isl].topics.includes(q.topic) && q.level <= 2 && !q.custom && ['mc', 'num', 'expr', 'list'].includes(q.fmt)));
     const a = pool[0], b = pool.find((q) => q.topic !== a.topic) || pool[1];
     out.push(instantiate(a), instantiate(b));
   }

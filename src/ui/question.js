@@ -8,6 +8,7 @@ import { TOPIC, LEVELS, CATEGORIES } from '../data/bank.js';
 import { miniPlot, Plot } from './plot.js';
 import { mulberry32, shuffle, hashStr, deriv, fmt } from '../math/numeric.js';
 import { modal } from './dom.js';
+import { keyboardActive, insertAtCursor } from './mathkeys.js';
 
 const KEYS = ['^', 'sqrt(', 'pi', '/', '(', ')', 'sin(', 'cos(', 'tan(', 'ln(', 'log_2(', '|'];
 
@@ -33,7 +34,7 @@ function inputHTML(q, key, value) {
       const ph = q.fmt === 'num' ? 'contoh: 8pi/3, 2.5, sqrt(2)' : q.fmt === 'list' ? 'pisahkan dengan koma, contoh: -2, 3' : `contoh: 3x^2 - 2x, sqrt(x), sin(x^2)${q.constant ? ' (+ C boleh)' : ''}`;
       return `<div class="ans-row"><input class="math-input" data-key="${key}" value="${esc(v)}" placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Jawaban ${q.label ? esc(q.label) : ''}"></div>
         <div class="preview" data-preview="${key}" aria-live="polite"></div>
-        ${q.fmt !== 'list' ? `<div class="keypad" data-pad="${key}">${KEYS.map((k) => `<button type="button" data-ins="${k}">${k.replace('(', '()').replace('sqrt()', '√').replace('pi', 'π')}</button>`).join('')}</div>` : ''}`;
+        ${q.fmt !== 'list' && !keyboardActive() ? `<div class="keypad" data-pad="${key}">${KEYS.map((k) => `<button type="button" data-ins="${k}">${k.replace('(', '()').replace('sqrt()', '√').replace('pi', 'π')}</button>`).join('')}</div>` : ''}`;
     }
     case 'order': {
       const order = Array.isArray(v) && v.length ? v : shuffle(mulberry32(hashStr(q.id + 'o')), [...q.items.keys()]);
@@ -48,6 +49,9 @@ function inputHTML(q, key, value) {
     }
     case 'multi':
       return q.parts.map((p, i) => `<div class="part" data-partwrap="${i}"><div class="part-label">${rich(p.label)}</div>${inputHTML(p, `${key}.${i}`, Array.isArray(v) ? v[i] : '')}</div>`).join('');
+    case 'uraian':
+      return `<div class="rubric-note small muted">Soal uraian: tiap langkah dinilai terpisah sesuai bobot poinnya, seperti lembar jawaban ujian. Total ${q.parts.reduce((a, p) => a + (p.pts ?? 1), 0)} poin.</div>` +
+        q.parts.map((p, i) => `<div class="part step" data-partwrap="${i}"><div class="part-label">${rich(p.label)} <span class="chip pts">${p.pts ?? 1} poin</span></div>${inputHTML(p, `${key}.${i}`, Array.isArray(v) ? v[i] : '')}<div class="step-fb" data-stepfb="${i}"></div></div>`).join('');
   }
   return '';
 }
@@ -79,7 +83,7 @@ function readResponse(el, q, key) {
     case 'num': case 'expr': case 'list': return el.querySelector(`input[data-key="${key}"]`)?.value ?? '';
     case 'order': return [...el.querySelectorAll(`ol[data-key="${key}"] li`)].map((li) => Number(li.dataset.item));
     case 'slider': return Number(el.querySelector(`input[data-key="${key}"]`)?.value);
-    case 'multi': return q.parts.map((p, i) => readResponse(el, p, `${key}.${i}`));
+    case 'multi': case 'uraian': return q.parts.map((p, i) => readResponse(el, p, `${key}.${i}`));
   }
   return null;
 }
@@ -90,7 +94,7 @@ export function responseText(q, r) {
   if (q.fmt === 'graph') return `Grafik: $${toTex(parse(q.plots[r]))}$`;
   if (q.fmt === 'order') return r.map((i, k) => `${k + 1}. ${q.items[i]}`).join('\n');
   if (q.fmt === 'slider') return `x = ${fmt(r, 2)}`;
-  if (q.fmt === 'multi') return q.parts.map((p, i) => `${p.label}: ${responseText(p, r[i])}`).join('\n');
+  if (q.fmt === 'multi' || q.fmt === 'uraian') return q.parts.map((p, i) => `${p.label} ${responseText(p, r[i])}`).join('\n');
   return String(r);
 }
 
@@ -107,7 +111,7 @@ function previewOf(q, val) {
 
 export function solutionHTML(q, { showWrong = true } = {}) {
   const lab = q.viz || TOPIC[q.topic]?.lab;
-  const wrongs = (q.fmt === 'multi' ? q.parts.flatMap((p) => p.wrong || []) : q.wrong || []).map(([w, m]) => m);
+  const wrongs = (q.parts ? q.parts.flatMap((p) => [...(p.wrong || []).map(([, m]) => m), ...(p.fb ? [p.fb] : [])]) : (q.wrong || []).map(([, m]) => m));
   return `<div class="solution"><h4 style="margin:0 0 8px">🧭 Pembahasan langkah demi langkah</h4>
     <ol>${q.sol.map(([tex, why]) => `<li>${rich(tex)}<div class="why">${rich(why)}</div></li>`).join('')}</ol>
     <p style="margin-top:10px"><b>Jawaban:</b> ${rich(answerText(q))}</p>
@@ -133,6 +137,7 @@ export function mountQuestion(host, q, opts = {}) {
   const exam = mode === 'exam';
   const challenge = mode === 'challenge';
   const guided = mode === 'guided';
+  const stepwise = q.fmt === 'uraian' && !exam;
   const hasGen = !!q.gen && !!opts.onNewNumbers;
 
   el.innerHTML = `<div class="qcard ${guided ? '' : 'card parch'}">
@@ -149,7 +154,7 @@ export function mountQuestion(host, q, opts = {}) {
     <div class="qstatement">${rich(q.q)}</div>
     <div class="qinput">${inputHTML(q, 'r', opts.value)}</div>
     ${exam ? '' : `<div class="qactions">
-      <button class="btn teal" data-act="check">✔ Periksa</button>
+      ${stepwise ? '' : '<button class="btn teal" data-act="check">✔ Periksa</button>'}
       ${challenge ? '' : `<button class="btn" data-act="hint">💡 Petunjuk <span data-hc>0</span>/3</button>`}
       ${challenge || guided ? '' : `<button class="btn" data-act="solution" disabled title="Tersedia setelah satu percobaan sungguh-sungguh">📖 Lihat solusi</button>`}
       ${hasGen && !challenge ? `<button class="btn" data-act="new">🎲 Angka baru</button>` : ''}
@@ -173,12 +178,8 @@ export function mountQuestion(host, q, opts = {}) {
     if (ins) {
       const pad = ins.closest('[data-pad]').dataset.pad;
       const inp = el.querySelector(`input[data-key="${pad}"]`);
-      const k = ins.dataset.ins;
-      const s = inp.selectionStart ?? inp.value.length, en = inp.selectionEnd ?? s;
-      const add = k.endsWith('(') ? k + ')' : k;
-      inp.value = inp.value.slice(0, s) + add + inp.value.slice(en);
-      const pos = s + (k.endsWith('(') ? k.length : add.length);
-      inp.focus(); inp.setSelectionRange(pos, pos);
+      inp.focus();
+      insertAtCursor(inp, ins.dataset.ins);
       inp.dispatchEvent(new Event('input', { bubbles: true }));
     }
     const mv = e.target.closest('[data-move]');
@@ -206,7 +207,10 @@ export function mountQuestion(host, q, opts = {}) {
     }
   });
   el.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && e.target.matches('input.math-input') && !exam) { e.preventDefault(); handlers.check(); }
+    if (e.key === 'Enter' && e.target.matches('input.math-input') && !exam) {
+      e.preventDefault();
+      if (stepwise) { const i = Number(e.target.dataset.key.split('.')[1]); stepCheck(i); } else handlers.check();
+    }
   });
   // gambar slider awal & pratinjau awal
   el.querySelectorAll('input[type=range][data-key]').forEach((inp) => { const k = inp.dataset.key; drawSlider(el, k === 'r' ? q : q.parts[Number(k.split('.')[1])], k); });
@@ -222,6 +226,95 @@ export function mountQuestion(host, q, opts = {}) {
   }
   function showSolution() { $q('.sol').innerHTML = solutionHTML(q); }
 
+  // ---- Mode uraian langkah demi langkah (latihan) ----
+  // Percobaan pertama tiap langkah menentukan poin (seperti ujian); boleh mencoba lagi untuk belajar,
+  // atau membuka kunci langkah agar bisa lanjut tanpa poin (seperti "error carried forward" yang dimaafkan).
+  const SW = { cur: 0, first: [], revealed: [], done: [], tags: [], diag: null };
+  function stepWrap(i) { return el.querySelector(`[data-partwrap="${i}"]`); }
+  function stepLock(i, locked) { stepWrap(i)?.querySelectorAll('input, button').forEach((b) => { if (!b.dataset.stepact) b.disabled = locked; }); stepWrap(i)?.classList.toggle('locked', locked); }
+  function stepControls(i) {
+    const w = stepWrap(i);
+    if (!w || w.querySelector('.step-actions')) return;
+    w.insertAdjacentHTML('beforeend', `<div class="row step-actions" style="margin-top:6px"><button class="btn sm teal" data-stepact="check" data-i="${i}">✔ Periksa langkah ${i + 1}</button><button class="btn sm" data-stepact="reveal" data-i="${i}" hidden>🔑 Buka kunci langkah ini</button></div>`);
+  }
+  function stepFb(i, kind, html) { const b = el.querySelector(`[data-stepfb="${i}"]`); if (b) b.innerHTML = html ? `<div class="step-note ${kind}">${html}</div>` : ''; }
+  function stepAdvance(i) {
+    SW.done[i] = true;
+    stepWrap(i)?.querySelectorAll('input, button').forEach((x) => (x.disabled = true));
+    stepWrap(i)?.querySelector('.step-actions')?.remove();
+    const nxt = i + 1;
+    if (nxt < q.parts.length) { SW.cur = nxt; stepLock(nxt, false); stepControls(nxt); stepWrap(nxt)?.querySelector('input,button.choice')?.focus(); }
+    else stepFinish();
+  }
+  function stepCheck(i) {
+    if (S.solved || i !== SW.cur || SW.done[i]) return;
+    const p = q.parts[i];
+    const resp = readResponse(el, p, `r.${i}`);
+    const g = grade({ topic: q.topic, ...p }, resp);
+    if (g.empty || g.invalid) { stepFb(i, 'info', esc(g.msg || 'Isi jawaban langkah ini dulu.')); return; }
+    if (SW.first[i] == null) { SW.first[i] = g.correct; if (!g.correct) { SW.tags.push(p.tag, g.tag); SW.diag = SW.diag || g.msg || p.fb || null; } }
+    S.attempts++;
+    const w = stepWrap(i);
+    w?.classList.toggle('ok', g.correct); w?.classList.toggle('no', !g.correct);
+    if (g.correct) {
+      const pts = SW.first[i] ? p.pts ?? 1 : 0;
+      stepFb(i, 'ok', `✔ Benar${pts ? ` · +${pts} poin` : ' · 0 poin (benar setelah percobaan ulang)'}${g.info ? ` · ${esc(g.info)}` : ''}`);
+      stepAdvance(i);
+      return;
+    }
+    S.wrongCount++;
+    S.lastDiag = g.msg || p.fb || null;
+    stepFb(i, 'no', `✘ Belum tepat. ${g.msg ? rich(g.msg) : p.fb ? rich(p.fb) : 'Periksa lagi langkah ini, atau buka petunjuk.'}<br><span class="small muted">Poin langkah ini hangus, tetapi kamu tetap boleh memperbaikinya untuk belajar.</span>`);
+    const rv = w?.querySelector('[data-stepact=reveal]'); if (rv) rv.hidden = false;
+    const sb = $q('[data-act=solution]'); if (sb) sb.disabled = false;
+    el.querySelectorAll(`.choice.wrong`).forEach((b) => b.classList.remove('wrong'));
+    opts.onWrong?.({ attempts: S.attempts, diag: g.msg });
+  }
+  function stepReveal(i) {
+    if (i !== SW.cur || SW.done[i]) return;
+    SW.revealed[i] = true;
+    if (SW.first[i] == null) { SW.first[i] = false; SW.tags.push(q.parts[i].tag); }
+    stepFb(i, 'info', `🔑 Kunci langkah ini: ${rich(answerText(q.parts[i]))} · 0 poin. Lanjutkan dengan kunci ini.`);
+    stepAdvance(i);
+  }
+  function stepScore() {
+    const rows = q.parts.map((p, i) => ({ p, earned: SW.first[i] ? p.pts ?? 1 : 0 }));
+    return { rows, score: rows.reduce((a, r) => a + r.earned, 0), total: rows.reduce((a, r) => a + (r.p.pts ?? 1), 0) };
+  }
+  function rubricTable({ rows, score, total }) {
+    return `<table class="tbl rubric"><thead><tr><th>Langkah</th><th>Poin</th></tr></thead><tbody>${rows.map(({ p, earned }) => `<tr class="${earned ? 'ok' : 'no'}"><td>${rich(p.label)}</td><td><b>${earned}</b>/${p.pts ?? 1}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td><b>${score}</b>/${total}</td></tr></tfoot></table>`;
+  }
+  function stepFinish(revealedAll = false) {
+    if (S.solved) return;
+    S.solved = true;
+    lock();
+    const sc = stepScore();
+    const full = sc.score === sc.total && !revealedAll;
+    const resp = readResponse(el, q, 'r');
+    if (!S.first) {
+      S.first = true;
+      opts.onFirst?.({ ok: full, hint: S.hints > 0, given: responseText(q, resp), diag: SW.diag, resp, score: sc.score, total: sc.total, tags: SW.tags.filter(Boolean) });
+    }
+    const pct = Math.round((sc.score / sc.total) * 100);
+    const line = full ? (S.hints ? pickLine(MIU.correct, q.id.length) : pickLine(MIU.correctNoHint, q.id.length)) : pct >= 60 ? 'Sebagian besar langkahmu sudah benar. Lihat langkah yang kehilangan poin, lalu coba soal serupa dengan angka baru.' : pickLine(MIU.wrongRepeated, q.id.length);
+    feedback(full ? 'ok' : pct >= 60 ? 'info' : 'no', full ? 'celebrate' : pct >= 60 ? 'happy' : 'encourage', `<b>Nilai uraian: ${sc.score}/${sc.total} (${pct}%)</b><br>${esc(line)}${rubricTable(sc)}
+      ${!full ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="explain">🔍 Jelaskan kesalahanku</button>${hasGen ? '<button class="btn sm" data-act="new">🎲 Coba angka baru</button>' : ''}${opts.onRemind ? '<button class="btn sm" data-act="remind">📅 Ulang besok</button>' : ''}</div>` : ''}`);
+    showSolution();
+    const nx = $q('[data-act=next]'); if (nx) { nx.hidden = false; nx.focus(); }
+    $q('[data-act=solution]')?.setAttribute('disabled', '');
+    opts.onDone?.({ ok: full, attempts: S.attempts, hints: S.hints, firstOk: full && S.hints === 0, score: sc.score, total: sc.total });
+  }
+  if (stepwise) {
+    q.parts.forEach((_, i) => stepLock(i, i !== 0));
+    stepControls(0);
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-stepact]');
+      if (!b) return;
+      const i = Number(b.dataset.i);
+      if (b.dataset.stepact === 'check') stepCheck(i); else stepReveal(i);
+    });
+  }
+
   const handlers = {
     check() {
       if (S.solved) return;
@@ -231,7 +324,8 @@ export function mountQuestion(host, q, opts = {}) {
       S.attempts++;
       if (!S.first) {
         S.first = true;
-        opts.onFirst?.({ ok: g.correct, hint: S.hints > 0, given: responseText(q, resp), diag: g.msg || null, resp });
+        const tags = (g.parts ? g.parts.filter((p) => !p.correct).map((p) => p.tag) : [g.tag]).filter(Boolean);
+        opts.onFirst?.({ ok: g.correct, hint: S.hints > 0, given: responseText(q, resp), diag: g.msg || null, resp, tags: [...new Set(tags)] });
       }
       markParts(g);
       if (['mc', 'graph', 'tf'].includes(q.fmt)) {
@@ -284,6 +378,12 @@ export function mountQuestion(host, q, opts = {}) {
       opts.onHint?.(S.hints);
     },
     solution() {
+      if (stepwise) {
+        if (!S.wrongCount && S.hints < 3) return;
+        for (let i = SW.cur; i < q.parts.length; i++) if (SW.first[i] == null) { SW.first[i] = false; SW.tags.push(q.parts[i].tag); }
+        stepFinish(true);
+        return;
+      }
       if (!S.first && S.hints < 3) return;
       showSolution();
       if (!S.solved) {
@@ -295,7 +395,7 @@ export function mountQuestion(host, q, opts = {}) {
       }
     },
     explain() {
-      const wrongs = (q.fmt === 'multi' ? q.parts.flatMap((p) => p.wrong || []) : q.wrong || []).map(([, m]) => m);
+      const wrongs = (q.parts ? q.parts.flatMap((p) => p.wrong || []) : q.wrong || []).map(([, m]) => m);
       modal(`<div class="mentor">${miuEl('thinking', acc)}<div class="speech"><h3>Mari bedah kesalahannya</h3>
         <p><b>Apa yang diuji soal ini:</b> ${rich(q.obj)}</p>
         <p><b>Diagnosis jawabanmu:</b> ${S.lastDiag ? rich(S.lastDiag) : 'Tidak cocok dengan pola kesalahan umum yang kukenal. Coba periksa ulang setiap langkah, atau buka petunjuk pertama.'}</p>

@@ -17,17 +17,23 @@ Petualangan RPG untuk menguasai **Kalkulus 1 ITS dalam 14 hari**: limit, turunan
 ## Fitur
 
 - **Ruang Belajar 6 tahap** untuk 31 topik: Temukan → Visualisasi → Contoh Terbimbing → Latihan Terbimbing (per langkah) → Tantangan Mandiri → Boss Topik.
-- **Bank soal 159 soal dasar terverifikasi + 24 generator berparameter**, 3 level (Pemula, Menengah, Ujian), 10 kategori pola soal (A–J), 8 format: pilihan ganda, angka, ekspresi matematika, daftar nilai, urutan langkah, cocokkan grafik, penggeser interaktif, dan soal multi-bagian.
+- **Bank soal 204 soal dasar terverifikasi, 65 di antaranya bergenerator** (setiap topik punya minimal satu generator, sehingga latihan ulang selalu memakai angka baru), 3 level (Pemula, Menengah, Ujian), 10 kategori pola soal (A–J), 9 format: pilihan ganda, angka, ekspresi matematika, daftar nilai, urutan langkah, cocokkan grafik, penggeser interaktif, soal multi-bagian, dan **soal uraian berubrik**.
+- **Mode Uraian (format ujian ITS)**: 31 soal multi-langkah bergenerator yang meniru pola ujian bersama (pertidaksamaan, komposisi & invers, limit sekawan, kontinuitas dengan parameter, keterdiferensialan |x|, aturan rantai, turunan implisit, analisis fungsi lengkap, optimasi tabung/kerucut/segitiga, TFK, cakram/cincin, panjang busur, Cramer). Tiap langkah berbobot poin, dinilai mandiri (kesalahan di awal tidak menghapus poin langkah berikutnya), diberi umpan balik per langkah, dan bisa “dibuka kuncinya” agar tetap bisa lanjut. Pola soal diriset dari RPS dan arsip ujian publik ([`docs/pola-soal-ets-eas.md`](docs/pola-soal-ets-eas.md)); tidak ada soal arsip yang disalin.
 - **Validasi jawaban sungguhan**: ekspresi diuji di 40 titik acak berbenih (bukan cocok-teks), mode "+C" untuk anti-turunan, toleransi numerik, bentuk eksak (`8pi/3`, `sqrt(2)`), pratinjau rumus langsung saat mengetik.
 - **Diagnosis kesalahan**: pesan khusus per miskonsepsi (lupa turunan dalam, π(R−r)², diameter sebagai jari-jari, batas substitusi tidak diganti, tanda terbalik, faktor pengali, selisih konstanta, …).
 - **Fitur bantuan**: Jelaskan Kesalahanku, Contoh Serupa, Coba Angka Baru, Ulang Besok.
+- **Peta Miskonsepsi**: kesalahan dikelompokkan ke 30 keluarga penyebab (misalnya “mengalikan pertidaksamaan tanpa tahu tandanya”, “0/0 dianggap 0”, “cincin π(R − r)²”, “lupa turunan dalam”), baik dari langkah uraian maupun pola umum yang dikenali penilai (tanda terbalik, faktor π, faktor 2, kebalikan, desimal). Setiap keluarga punya jadwal review sendiri (+1, +3, +7 hari) dan sesi latihan sasaran; tiga review benar berjarak = teratasi.
+- **Papan ketik matematika** untuk ponsel/tablet (√, π, xⁿ, sin, ln, log₂, kursor, hapus, “Periksa ↵”), otomatis aktif di layar sentuh dan bisa diatur di Pengaturan.
 - **Jurnal Kesalahan** (soal, jawabanmu, jawaban benar, miskonsepsi, koreksi, jadwal review) dan **Jurnal Rumus** yang bisa dicari (makna, syarat, variabel, kapan dipakai, contoh, kesalahan umum).
 - **Penguasaan terukur**: *Mengenal → Cakap* (≥80% benar tanpa petunjuk pada ≥5 soal terbaru dari ≥2 jenis) → *Menguasai* (lolos review berjarak hari +1 dan +3). Review otomatis +1/+3/+7 hari.
 - **Adaptif**: Latihan Kelemahan menambahkan topik prasyarat yang juga lemah; pemilihan soal menyesuaikan level dan mengutamakan soal baru/pernah salah.
 - **RPG yang sehat**: XP untuk transisi penguasaan dan perbaikan kesalahan (bukan menebak berulang), level & gelar, 14 pencapaian, 8 aksesori Miu, harta karun pulau, runtun pemaaf (2 hari jeda/minggu), misi harian (Konsep, Latihan, Penguasaan), sesi selalu berakhir dengan saran istirahat, pengingat istirahat setelah 25 menit fokus.
 - **Kampanye 14 hari** dengan tes diagnostik, jalur cepat/normal/remedial per hari, jadwal sesi fokus yang bisa diatur (60–180 menit), tugas yang tercentang otomatis, dan revisi matriks opsional.
-- **Arena Boss & simulasi ujian**: Kuis 1, ETS, Kuis 2, EAS (100 menit, cakupan/durasi/jumlah soal bisa diatur), ujian akhir Hari 14, navigasi soal, tanda ragu-ragu, konfirmasi pengumpulan, timer yang bertahan saat halaman dimuat ulang, penilaian parsial soal multi-bagian, analisis per topik, dan tinjauan lengkap (yang diuji, konsep, letak kekeliruan, solusi, soal serupa).
+- **Arena Boss & simulasi ujian**: Kuis 1, ETS, Kuis 2, EAS (100 menit, cakupan/durasi/jumlah soal bisa diatur) dalam dua format: **format ITS** (3–6 nomor uraian berubrik, urut seperti lembar soal, nilai 0–100 dari poin rubrik) atau **latihan kecepatan** (12–14 soal campuran), ujian akhir Hari 14, navigasi soal, tanda ragu-ragu, konfirmasi pengumpulan, timer yang bertahan saat halaman dimuat ulang, penilaian parsial soal multi-bagian, analisis per topik, dan tinjauan lengkap (yang diuji, konsep, letak kekeliruan, solusi, soal serupa).
 - **Analitik**: akurasi per topik, tren 14 hari, waktu belajar aktif, distribusi kesulitan, progresi penguasaan, peringkat kelemahan, estimasi kesiapan berbasis bukti (tanpa menjanjikan nilai).
+- **Bank Soal Kontribusi**: mahasiswa/asisten/dosen menulis soal sendiri dengan pratinjau langsung dan **validasi otomatis tanpa AI** (kunci diterima penilai, jawaban keliru benar-benar keliru, TeX terbaca, tidak duplikat, kunci dicocokkan dengan turunan/anti-turunan/integral/limit/akar yang dihitung numerik). Soal bisa diekspor/impor sebagai JSON; impor memvalidasi ulang setiap soal. Soal kontribusi hanya dipakai di latihan, tidak di ujian simulasi.
+- **Kru Kapal** (butuh akun): kelompok 3–5 orang dengan kode gabung dan target bersama mingguan (soal benar, review, uraian) yang menyesuaikan jumlah anggota. Sengaja tanpa papan peringkat: hanya kemajuan kolektif dan status “sudah ikut mendayung”.
+- **Pilot & Data**: persetujuan eksplisit, kode peserta anonim, tes awal dan tes akhir bentuk paralel (16 soal isomorfik dengan angka berbeda), gain ternormalisasi Hake, log kejadian lokal yang bisa diekspor CSV/JSON, dan unggahan anonim ke Supabase hanya bila setuju.
 - **Progres tersimpan** di localStorage, dengan skema berversi + migrasi, cadangan otomatis bila data korup, serta **ekspor/impor JSON**.
 - Responsif (navigasi samping desktop, navigasi bawah mobile), navigasi keyboard, dukungan *reduced motion*.
 
@@ -77,7 +83,7 @@ ES modules tidak berjalan dari `file://`, jadi gunakan server lokal sederhana (a
 npm test     # = node --test tests/*.test.mjs  (Node ≥ 20, tanpa npm install)
 ```
 
-178 tes mencakup: setiap soal (kunci diterima, setiap "jawaban salah" memang ditolak, rumus bisa dirender), **verifikasi independen** kunci jawaban (turunan numerik, integral Simpson, limit, akar persamaan, maksimum), 24 generator × 30 benih, langkah latihan terbimbing, validator ekspresi (bentuk setara diterima, bentuk mirip tapi salah ditolak), persistensi + impor/ekspor + pemulihan data korup, kriteria penguasaan & review berjarak, anti-farming XP, runtun pemaaf, timer & penilaian ujian, pembukaan pulau, pemilihan soal adaptif, dan kampanye.
+229 tes mencakup: setiap soal (kunci diterima, setiap "jawaban salah" memang ditolak, rumus bisa dirender), **verifikasi independen** kunci jawaban (turunan numerik, integral Simpson, limit, akar persamaan, maksimum), 65 generator × 30 benih, rubrik uraian (nilai parsial per langkah), susunan ujian format ITS untuk Kuis 1/ETS/Kuis 2/EAS, pemetaan miskonsepsi dan jadwal review-nya, validator soal kontribusi (termasuk seluruh bank bawaan), log pilot dan gain, logika target kru, langkah latihan terbimbing, validator ekspresi (bentuk setara diterima, bentuk mirip tapi salah ditolak), persistensi + impor/ekspor + pemulihan data korup, kriteria penguasaan & review berjarak, anti-farming XP, runtun pemaaf, timer & penilaian ujian, pembukaan pulau, pemilihan soal adaptif, dan kampanye.
 
 ## Deploy ke GitHub Pages
 
@@ -93,9 +99,13 @@ npm test     # = node --test tests/*.test.mjs  (Node ≥ 20, tanpa npm install)
 
 Semua path relatif dan navigasi memakai hash (`#/map`, `#/learn/disk`), sehingga situs langsung berfungsi di subpath repositori tanpa konfigurasi `base` dan tanpa trik `404.html`.
 
+## Login Google/email & sinkronisasi (opsional, Supabase)
+
+Situs tetap statis di GitHub Pages; Supabase hanya dipakai sebagai backend akun dan penyimpanan progres. Isi `src/config.js`, jalankan `supabase/schema.sql`, lalu ikuti panduan lengkap di [`docs/SUPABASE.md`](docs/SUPABASE.md). Tanpa konfigurasi, aplikasi berjalan dalam mode tamu. Fitur akun: Google, daftar & masuk dengan email + password, lupa password, sinkronisasi otomatis, pilihan versi bila progres di dua perangkat berbeda, dan "keluar & hapus data" untuk komputer bersama.
+
 ## Catatan sumber kurikulum
 
-RPS dan Diktat Kalkulus 1 ITS 2023 **tidak tersedia** saat aplikasi dibuat. Cakupan diambil dari deskripsi di master prompt dan dicek silang dengan dokumen publik ITS; tidak ada nomor halaman diktat yang dikutip. Semua penjelasan dan soal ditulis baru. Rincian ada di [`references/sources.md`](references/sources.md) dan [`docs/curriculum-matrix.md`](docs/curriculum-matrix.md). Jika RPS/diktat tersedia, cakupan bisa diselaraskan dengan mengedit `src/data/topics-*.js` dan `src/data/q-*.js`.
+Cakupan sudah dicocokkan dengan **jadwal RPS 16 minggu** (foto RPS dari pengguna): setiap topik diberi nomor minggu, dan cakupan Kuis 1 (M1–3), ETS (M1–7), Kuis 2 (M9–11), dan EAS (M9–15, termasuk matriks) mengikuti tabel itu. Isi Diktat 2023 belum tersedia, jadi tidak ada nomor halaman diktat yang dikutip. Semua penjelasan dan soal ditulis baru. Rincian ada di [`references/sources.md`](references/sources.md) dan [`docs/curriculum-matrix.md`](docs/curriculum-matrix.md). Jika RPS/diktat tersedia, cakupan bisa diselaraskan dengan mengedit `src/data/topics-*.js` dan `src/data/q-*.js`.
 
 ## Menambah soal
 
@@ -113,3 +123,14 @@ Tambahkan objek ke salah satu `src/data/q-*.js`:
 ```
 
 Jalankan `npm test`; soal dengan kunci yang salah akan langsung gagal.
+
+Soal uraian memakai `fmt: 'uraian'` dengan `parts`, dan setiap langkah wajib punya `pts` (poin) serta `tag` (label miskonsepsi yang dipetakan di `src/data/misconceptions.js`). Contoh lengkap ada di `src/data/q-uraian.js`. Tanpa menyentuh kode, soal juga bisa ditulis lewat halaman **Bank Soal Kontribusi** dan dibagikan sebagai JSON.
+
+## Pilot dan evaluasi
+
+1. Mahasiswa membuka **Pilot & Data**, mencentang persetujuan (mendapat kode anonim `P-XXXXXX`), lalu mengerjakan tes awal.
+2. Mereka belajar seperti biasa minimal satu minggu (kampanye 14 hari cocok untuk ini).
+3. Tes akhir memakai struktur soal yang sama dengan angka berbeda; aplikasi menghitung gain ternormalisasi `g = (akhir − awal)/(100 − awal)`.
+4. Data dikumpulkan dengan ekspor CSV dari tiap perangkat, atau otomatis lewat tabel `pilot_events` di Supabase bila peserta masuk akun dan setuju. Kolom CSV: `pid, t, iso, type, qid, topic, island, fmt, lvl, mode, ok, hint, score, total, tags, detail`.
+
+Catatan metodologis: tanpa kelompok pembanding, gain belum membuktikan sebab-akibat. Untuk klaim efektivitas, bandingkan dengan kelompok yang belajar tanpa aplikasi (atau desain *waitlist*), dan laporkan juga waktu belajar dari log.

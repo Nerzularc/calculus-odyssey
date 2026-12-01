@@ -6,14 +6,16 @@ import { Q_FONDASI_FUNGSI } from './q-fondasi-fungsi.js';
 import { Q_LIMIT_TURUNAN } from './q-limit-turunan.js';
 import { Q_EKSTREM_INTEGRAL } from './q-ekstrem-integral.js';
 import { Q_PUTAR_MATRIKS } from './q-putar-matriks.js';
-import { Q_EXTRA } from './q-extra.js';
+import { Q_EXTRA, Q_GRAFIK } from './q-extra.js';
+import { Q_URAIAN } from './q-uraian.js';
+import { Q_GEN } from './q-gen.js';
 import { mulberry32 } from '../math/numeric.js';
 import { evalNumber } from '../math/expr.js';
 
 export { ISLANDS, ISLAND };
 export const TOPICS = [...TOPICS_A, ...TOPICS_B];
 export const TOPIC = Object.fromEntries(TOPICS.map((t) => [t.id, t]));
-export const QUESTIONS = [...Q_FONDASI_FUNGSI, ...Q_LIMIT_TURUNAN, ...Q_EKSTREM_INTEGRAL, ...Q_PUTAR_MATRIKS, ...Q_EXTRA];
+export const QUESTIONS = [...Q_FONDASI_FUNGSI, ...Q_LIMIT_TURUNAN, ...Q_EKSTREM_INTEGRAL, ...Q_PUTAR_MATRIKS, ...Q_EXTRA, ...Q_GRAFIK, ...Q_URAIAN, ...Q_GEN];
 export const QUESTION = Object.fromEntries(QUESTIONS.map((q) => [q.id, q]));
 
 export const CATEGORIES = {
@@ -32,6 +34,15 @@ export function questionsOfIsland(islandId, opts) {
 }
 export function bossOfIsland(islandId) {
   return QUESTIONS.find((q) => q.boss && ISLAND[islandId].topics.includes(q.topic));
+}
+
+/**
+ * Daftarkan soal kontribusi yang sudah lolos validasi ke bank (hanya untuk latihan, tidak untuk
+ * ujian simulasi atau tes pilot). Memanggil ulang mengganti seluruh daftar kontribusi sebelumnya.
+ */
+export function registerCustom(list = []) {
+  for (let i = QUESTIONS.length - 1; i >= 0; i--) if (QUESTIONS[i].custom) { delete QUESTION[QUESTIONS[i].id]; QUESTIONS.splice(i, 1); }
+  for (const q of list) { if (QUESTION[q.id]) continue; const c = { ...q, custom: true }; QUESTIONS.push(c); QUESTION[c.id] = c; }
 }
 
 /** Kembalikan soal siap tampil. seed != null & soal punya gen ⇒ variasi angka baru. */

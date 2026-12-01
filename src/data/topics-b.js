@@ -4,7 +4,7 @@ const r = String.raw;
 export const TOPICS_B = [
   // ===================== PULAU 5: EKSTREM =====================
   {
-    id: 'mono', island: 'ekstrem', name: 'Naik, Turun & Kecekungan', rps: '5.2', prereq: ['rules'], lab: 'analysis',
+    id: 'mono', week: 10, island: 'ekstrem', name: 'Naik, Turun & Kecekungan', rps: '5.2', prereq: ['rules'], lab: 'analysis',
     objective: 'Menentukan interval naik/turun dari tanda f′ dan kecekungan serta titik belok dari tanda f″.',
     lesson: {
       discover: {
@@ -36,7 +36,7 @@ export const TOPICS_B = [
     },
   },
   {
-    id: 'extrema', island: 'ekstrem', name: 'Ekstrem Relatif (Uji I & II)', rps: '5.3', prereq: ['mono'], lab: 'analysis',
+    id: 'extrema', week: 10, island: 'ekstrem', name: 'Ekstrem Relatif (Uji I & II)', rps: '5.3', prereq: ['mono'], lab: 'analysis',
     objective: 'Menemukan titik kritis dan mengklasifikasikannya dengan uji turunan pertama dan kedua.',
     lesson: {
       discover: {
@@ -69,7 +69,7 @@ export const TOPICS_B = [
     },
   },
   {
-    id: 'optim', island: 'ekstrem', name: 'Maks/Min Mutlak & Optimisasi', rps: '5.5', prereq: ['extrema'], lab: 'analysis',
+    id: 'optim', week: 10, island: 'ekstrem', name: 'Maks/Min Mutlak & Optimisasi', rps: '5.5', prereq: ['extrema'], lab: 'analysis',
     objective: 'Mencari nilai ekstrem mutlak pada selang tertutup dan menyelesaikan masalah optimisasi.',
     lesson: {
       discover: {
@@ -104,7 +104,7 @@ export const TOPICS_B = [
   },
   // ===================== PULAU 6: INTEGRAL =====================
   {
-    id: 'antider', island: 'integral', name: 'Anti-turunan & Integral Tak Tentu', rps: '6.1', prereq: ['rules'], lab: 'riemann',
+    id: 'antider', week: 11, island: 'integral', name: 'Anti-turunan & Integral Tak Tentu', rps: '6.1', prereq: ['rules'], lab: 'riemann',
     objective: 'Menentukan anti-turunan polinomial, akar, dan trigonometri beserta konstanta C.',
     lesson: {
       discover: {
@@ -135,7 +135,7 @@ export const TOPICS_B = [
     },
   },
   {
-    id: 'subst', island: 'integral', name: 'Integrasi dengan Substitusi', rps: '6.2', prereq: ['antider', 'chain'], lab: 'riemann',
+    id: 'subst', week: 11, island: 'integral', name: 'Integrasi dengan Substitusi', rps: '6.2', prereq: ['antider', 'chain'], lab: 'riemann',
     objective: 'Memilih u yang tepat dan mengintegralkan dengan substitusi.',
     lesson: {
       discover: {
@@ -168,7 +168,7 @@ export const TOPICS_B = [
     },
   },
   {
-    id: 'riemann', island: 'integral', name: 'Luas sebagai Limit (Riemann)', rps: '6.3', prereq: ['antider'], lab: 'riemann',
+    id: 'riemann', week: 11, island: 'integral', name: 'Luas sebagai Limit (Riemann)', rps: '6.3', prereq: ['antider'], lab: 'riemann',
     objective: 'Menghitung jumlah Riemann dan memahami integral tentu sebagai limitnya.',
     lesson: {
       discover: {
@@ -199,7 +199,7 @@ export const TOPICS_B = [
     },
   },
   {
-    id: 'ftc', island: 'integral', name: 'Integral Tentu & TFK', rps: '6.4–6.6', prereq: ['riemann', 'subst'], lab: 'riemann',
+    id: 'ftc', week: 13, island: 'integral', name: 'Integral Tentu & TFK', rps: '6.4–6.6', prereq: ['riemann', 'subst'], lab: 'riemann',
     objective: 'Mengevaluasi integral tentu dengan TFK, menurunkan fungsi integral, dan substitusi dengan batas baru.',
     lesson: {
       discover: {
@@ -232,7 +232,7 @@ export const TOPICS_B = [
   },
   // ===================== PULAU 7: BENDA PUTAR =====================
   {
-    id: 'between', island: 'putar', name: 'Luas antara Dua Kurva', rps: 'Pekan 14', prereq: ['ftc'], lab: 'between',
+    id: 'between', week: 14, island: 'putar', name: 'Luas antara Dua Kurva', rps: 'Pekan 14', prereq: ['ftc'], lab: 'between',
     objective: 'Menentukan titik potong, kurva atas/bawah, dan luas daerah antara dua kurva.',
     lesson: {
       discover: {
@@ -264,7 +264,7 @@ export const TOPICS_B = [
     },
   },
   {
-    id: 'disk', island: 'putar', name: 'Volume Benda Putar: Cakram & Cincin', rps: 'Pekan 14', prereq: ['between', 'conic'], lab: 'disk',
+    id: 'disk', week: 14, island: 'putar', name: 'Volume Benda Putar: Cakram & Cincin', rps: 'Pekan 14', prereq: ['between', 'conic'], lab: 'disk',
     objective: 'Membangun integral volume metode cakram/cincin terhadap sumbu-x dan sumbu-y dari irisan.',
     lesson: {
       discover: {
@@ -301,7 +301,7 @@ export const TOPICS_B = [
     },
   },
   {
-    id: 'arc', island: 'putar', name: 'Panjang Kurva', rps: 'Pekan 14', prereq: ['ftc', 'chain'], lab: 'arc',
+    id: 'arc', week: 14, island: 'putar', name: 'Panjang Kurva', rps: 'Pekan 14', prereq: ['ftc', 'chain'], lab: 'arc',
     objective: 'Menurunkan dan menghitung panjang busur L = ∫√(1 + f′²) dx.',
     lesson: {
       discover: {
@@ -333,7 +333,7 @@ export const TOPICS_B = [
     },
   },
   {
-    id: 'surface', island: 'putar', name: 'Luas Permukaan Benda Putar', rps: 'Pekan 14', prereq: ['arc', 'disk'], lab: 'disk',
+    id: 'surface', week: 14, island: 'putar', name: 'Luas Permukaan Benda Putar', rps: 'Pekan 14', prereq: ['arc', 'disk'], lab: 'disk',
     objective: 'Menghitung luas permukaan S = ∫2πf(x)√(1 + f′²) dx untuk rotasi terhadap sumbu-x.',
     lesson: {
       discover: {
@@ -365,7 +365,7 @@ export const TOPICS_B = [
   },
   // ===================== PULAU 8: MATRIKS =====================
   {
-    id: 'matop', island: 'matriks', name: 'Matriks & Operasinya', rps: 'B.1', prereq: [], lab: 'matrix',
+    id: 'matop', week: 15, island: 'matriks', name: 'Matriks & Operasinya', rps: 'B.1', prereq: [], lab: 'matrix',
     objective: 'Menjumlahkan, mengalikan skalar, dan mengalikan matriks.',
     lesson: {
       discover: {
@@ -395,7 +395,7 @@ export const TOPICS_B = [
     },
   },
   {
-    id: 'obe', island: 'matriks', name: 'OBE & Matriks Invers', rps: 'B.2', prereq: ['matop'], lab: 'matrix',
+    id: 'obe', week: 15, island: 'matriks', name: 'OBE & Matriks Invers', rps: 'B.2', prereq: ['matop'], lab: 'matrix',
     objective: 'Menggunakan operasi baris elementer dan menghitung invers matriks.',
     lesson: {
       discover: {
@@ -425,7 +425,7 @@ export const TOPICS_B = [
     },
   },
   {
-    id: 'spl', island: 'matriks', name: 'Sistem Persamaan Linier', rps: 'B.3', prereq: ['obe'], lab: 'matrix',
+    id: 'spl', week: 15, island: 'matriks', name: 'Sistem Persamaan Linier', rps: 'B.3', prereq: ['obe'], lab: 'matrix',
     objective: 'Menyelesaikan SPL dengan eliminasi/OBE.',
     lesson: {
       discover: {
@@ -456,7 +456,7 @@ export const TOPICS_B = [
     },
   },
   {
-    id: 'det', island: 'matriks', name: 'Determinan', rps: 'B.4', prereq: ['matop'], lab: 'matrix',
+    id: 'det', week: 15, island: 'matriks', name: 'Determinan', rps: 'B.4', prereq: ['matop'], lab: 'matrix',
     objective: 'Menghitung determinan 2×2 dan 3×3 serta memaknai det = 0.',
     lesson: {
       discover: {

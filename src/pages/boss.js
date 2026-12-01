@@ -9,6 +9,7 @@ import { miuEl } from '../ui/art.js';
 import { rich } from '../math/tex.js';
 import { esc, on, confirmBox, confetti, fmtDate, pct } from '../ui/dom.js';
 import { dayKey, dayDiff } from '../engine/store.js';
+import { logEvent } from '../engine/telemetry.js';
 import { MIU } from '../data/dialog.js';
 
 export function render(root, ctx) {
@@ -30,8 +31,8 @@ function hub(root, app) {
       <p class="small muted" style="margin:4px 0 0">${days != null ? (days >= 0 ? `${days} hari lagi (${esc(s.profile.examDate)})` : 'Tanggal ujian sudah lewat; perbarui di Pengaturan.') : 'Atur tanggal ujian di Pengaturan agar hitung mundur muncul.'} · Label, durasi, dan cakupan bisa diubah di <a href="#/settings">Pengaturan</a>.</p></div></div></div>
     <h2>Simulasi ujian</h2>
     <div class="grid g3">${Object.entries(EXAM_MODES).map(([k]) => {
-      const c = examConfig(s, k), r = readiness(s, c.islands);
-      return `<div class="card"><h3>${esc(c.label)}</h3><p class="small muted">${c.minutes} menit · ${c.count} soal · ${esc(c.islands.map((i) => ISLAND[i].short).join(', '))}</p>
+      const c = examConfig(s, k), r = readiness(s, c.topics);
+      return `<div class="card"><h3>${esc(c.label)}</h3><p class="small muted">${c.minutes} menit · ${c.style === 'uraian' ? `${c.essays} nomor uraian` : `${c.count} soal`} · ${esc(c.weeks)}<br>${esc(c.islands.map((i) => ISLAND[i].short).join(', '))}</p>
         <div class="small">Kesiapan berbasis bukti: <b>${r.pct}%</b> (${esc(r.band)})${r.caution ? `<br><span class="muted">${esc(r.caution)}</span>` : ''}</div>
         <div class="bar" style="margin:8px 0"><i style="width:${r.pct}%"></i></div>
         <a class="btn ${k === target.toLowerCase() ? 'primary' : ''}" href="#/boss?mode=${k}">Mulai simulasi</a></div>`;
@@ -53,14 +54,19 @@ function startScreen(root, app, mode) {
   const cfg = examConfig(s, mode);
   root.innerHTML = `<div class="card parch" style="max-width:760px;margin:0 auto"><div class="mentor">${miuEl('thinking', app.acc())}<div class="speech">
     <h2 style="margin:0">${esc(cfg.label)}</h2><p>${esc(MIU.examStart[0])}</p>
-    <ul><li>Durasi: <b>${cfg.minutes} menit</b> (timer tetap berjalan bila halaman dimuat ulang)</li><li>${cfg.count} soal campuran dari: ${esc(cfg.islands.map((i) => ISLAND[i].name).join(', '))}</li>
+    <fieldset class="style-pick"><legend class="small muted">Format ujian</legend>
+      <label class="radio-card"><input type="radio" name="style" value="uraian" ${cfg.style === 'uraian' ? 'checked' : ''}><span><b>📝 Format ITS: ${cfg.essays} nomor uraian</b><br><span class="small muted">Seperti ujian bersama: soal multi-langkah, tiap langkah berbobot poin, nilai parsial.</span></span></label>
+      <label class="radio-card"><input type="radio" name="style" value="campuran" ${cfg.style !== 'uraian' ? 'checked' : ''}><span><b>⚡ Latihan kecepatan: ${cfg.count} soal campuran</b><br><span class="small muted">Banyak soal pendek untuk melatih ketangkasan dan cakupan.</span></span></label>
+    </fieldset>
+    <ul><li>Durasi: <b>${cfg.minutes} menit</b> (timer tetap berjalan bila halaman dimuat ulang)</li><li>Cakupan ${esc(cfg.weeks)}: ${esc(cfg.topics.map((t) => TOPIC[t].name).join(', '))}</li>
     <li>Tanpa petunjuk dan tanpa solusi sampai dikumpulkan; ada navigasi soal dan tanda ragu-ragu ⚑</li><li>Soal bergenerator memakai angka baru, sehingga yang diuji adalah pemilihan metode, bukan hafalan jawaban.</li>
-    <li>Soal multi-bagian dinilai parsial per bagian.</li></ul>
+    <li>Soal uraian dan multi-bagian dinilai parsial mengikuti rubrik poin per langkah.</li></ul>
     <p class="small muted">${esc(cfg.note)}. Hasil simulasi tidak menjanjikan nilai ujian sebenarnya.</p></div></div>
     <div class="row" style="justify-content:flex-end"><a class="btn" href="#/boss">Batal</a><button class="btn primary lg" id="go">⏳ Mulai sekarang</button></div></div>`;
   root.querySelector('#go').addEventListener('click', async () => {
     if (app.s.activeExam && !(await confirmBox('Ada ujian lain yang sedang berjalan. Batalkan ujian itu dan mulai yang baru?', 'Mulai baru'))) return;
-    app.store.update((st) => { st.activeExam = buildExam(cfg, Date.now()); });
+    const style = root.querySelector('input[name=style]:checked')?.value || cfg.style;
+    app.store.update((st) => { st.activeExam = buildExam(cfg, Date.now(), style); });
     location.hash = '#/boss/run';
   });
 }
@@ -100,11 +106,13 @@ function runExam(root, app) {
       res.items.forEach((it, i) => {
         const q = qs[i];
         if (it.resp == null || it.resp === '') return;
-        evs.push(...recordAttempt(st, { qid: q.id, baseId: q.baseId, topic: q.topic, level: q.level, cat: q.cat, fmt: q.fmt, ok: it.earned === 1, hint: false, mode: 'exam' }));
+        const tags = [...(it.steps || []).filter((x) => !x.earned).map((x) => x.tag), it.tag].filter(Boolean);
+        evs.push(...recordAttempt(st, { qid: q.id, baseId: q.baseId, topic: q.topic, level: q.level, cat: q.cat, fmt: q.fmt, ok: it.earned === 1, hint: false, mode: 'exam', tags }));
         if (it.earned < 1) addMistake(st, { qid: q.id, baseId: q.baseId, seed: q.seed ?? null, topic: q.topic, given: responseText(q, it.resp), correctText: it.correctText, diag: it.msg });
       });
       const answeredN = res.items.filter((it) => !(it.resp == null || it.resp === '')).length;
       st.exams.push({ ...res, qids: e.qids, answered: answeredN });
+      logEvent(st, 'exam', { mode: res.mode, style: res.style, pct: res.pct, n: res.total, answered: answeredN, minutes: Math.round(res.durationMs / 60000) });
       st.activeExam = null;
       // XP hanya untuk upaya sungguh-sungguh (≥ separuh soal dijawab), sebanding dengan hasil.
       if (answeredN >= res.total / 2) evs.push(...grantXp(st, `exam:${res.at}`, 30 + Math.round(res.pct * 0.6), `Simulasi ${res.label} selesai`));
@@ -139,11 +147,11 @@ function results(root, app, idx) {
   if (!e) { root.innerHTML = '<div class="card">Hasil tidak ditemukan. <a href="#/boss">Kembali</a></div>'; return; }
   const qs = e.qids.map(({ id, seed }) => instantiate(QUESTION[id], seed));
   const cfg = EXAM_MODES[e.mode] ? examConfig(app.s, e.mode) : null;
-  const r = cfg ? readiness(app.s, cfg.islands) : null;
+  const r = cfg ? readiness(app.s, cfg.topics) : null;
   const topics = Object.entries(e.byTopic).map(([t, v]) => ({ t, p: v.earned / v.total, ...v })).sort((a, b) => a.p - b.p);
   const weak = topics.filter((x) => x.p < 0.6);
   root.innerHTML = `<div class="card" style="display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center">${miuEl(e.pct >= 80 ? 'celebrate' : e.pct >= 55 ? 'happy' : 'encourage', app.acc()).replace('class="miu', 'style="width:110px" class="miu')}
-      <div><div class="small muted">${esc(e.label)} · ${fmtDate(e.at)} · ${Math.round(e.durationMs / 60000)} menit</div><h1 style="margin:2px 0">Skor ${e.pct}% <span class="muted" style="font-size:.6em">(${e.score}/${e.total})</span></h1>
+      <div><div class="small muted">${esc(e.label)} · ${fmtDate(e.at)} · ${Math.round(e.durationMs / 60000)} menit</div><h1 style="margin:2px 0">${e.style === 'uraian' ? `Nilai ${e.pct}/100` : `Skor ${e.pct}%`} <span class="muted" style="font-size:.6em">(${e.style === 'uraian' ? `${e.total} nomor uraian, dinilai per langkah` : `${e.score}/${e.total}`})</span></h1>
       ${r ? `<p style="margin:0">Estimasi kesiapan berbasis bukti: <b>${r.pct}% · ${esc(r.band)}</b>. ${r.caution ? esc(r.caution) : ''} <span class="muted small">(gabungan penguasaan topik, akurasi terbaru, dan hasil simulasi; bukan janji nilai.)</span></p>` : ''}</div></div>
     <div class="grid g2" style="margin-top:18px">
       <div class="card"><h3>Hasil per topik</h3>${topics.map((x) => `<div style="margin-bottom:8px"><div class="spread small"><span>${esc(TOPIC[x.t].name)}</span><span>${Math.round(x.p * 100)}% (${+x.earned.toFixed(2)}/${x.total})</span></div><div class="bar"><i style="width:${Math.round(x.p * 100)}%;background:${x.p >= 0.8 ? 'var(--green-400)' : x.p >= 0.5 ? 'var(--gold-400)' : 'var(--coral-400)'}"></i></div></div>`).join('')}</div>
@@ -154,8 +162,9 @@ function results(root, app, idx) {
     <div class="stack">${e.items.map((it, i) => {
       const q = qs[i];
       const status = it.earned === 1 ? '✅ Benar' : it.earned > 0 ? `🟡 Sebagian (${Math.round(it.earned * 100)}%)` : it.resp == null || it.resp === '' ? '⬜ Tidak dijawab' : '❌ Salah';
+      const rubric = it.steps ? `<table class="tbl rubric"><thead><tr><th>Langkah</th><th>Poin</th></tr></thead><tbody>${it.steps.map((st, k) => `<tr class="${st.earned ? 'ok' : 'no'}"><td>${rich(q.parts[k]?.label || `Langkah ${k + 1}`)}</td><td><b>${st.earned}</b>/${st.pts}</td></tr>`).join('')}</tbody><tfoot><tr><td>Total</td><td><b>${it.steps.reduce((a, st) => a + st.earned, 0)}</b>/${it.steps.reduce((a, st) => a + st.pts, 0)}</td></tr></tfoot></table>` : '';
       return `<details class="card parch" ${it.earned < 1 ? 'open' : ''}><summary><span class="row" style="display:inline-flex"><b>Soal ${i + 1}</b> · ${status} · <span class="chip teal">${esc(TOPIC[q.topic].name)}</span></span></summary>
-        <div class="qstatement" style="font-size:1.02rem">${rich(q.q)}</div>
+        <div class="qstatement" style="font-size:1.02rem">${rich(q.q)}</div>${rubric}
         ${it.earned < 1 ? `<dl class="kv"><dt>1. Yang diuji</dt><dd>${rich(q.obj)}</dd><dt>2. Konsep yang diperlukan</dt><dd>${esc(TOPIC[q.topic].name)} (${esc(TOPIC[q.topic].rps)}). ${esc(MIU.topic[q.topic] || '')}</dd>
           <dt>Jawabanmu</dt><dd>${rich(responseText(q, it.resp))}</dd><dt>3. Letak kekeliruan</dt><dd>${it.msg ? rich(it.msg) : it.resp == null || it.resp === '' ? 'Tidak dijawab. Atur waktu: kerjakan dulu soal yang paling yakin.' : 'Tidak cocok dengan pola kesalahan umum. Bandingkan setiap langkahmu dengan pembahasan di bawah.'}</dd></dl>` : ''}
         <div>4. ${solutionHTML(q)}</div>

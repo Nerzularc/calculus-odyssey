@@ -94,7 +94,7 @@ export function render(root, { app, params }) {
       };
       step();
     } else if (i === 4) {
-      const pool = shuffle(mulberry32(Date.now() % 1e6), questionsOfTopic(tid).filter((q) => q.fmt !== 'multi' || q.level < 3)).slice(0, 3);
+      const pool = shuffle(mulberry32(Date.now() % 1e6), questionsOfTopic(tid).filter((q) => (q.fmt !== 'multi' || q.level < 3) && q.fmt !== 'uraian')).slice(0, 3);
       let k = 0, ok = 0;
       stageEl.innerHTML = `<div class="notice" style="margin-bottom:12px">⚔️ Tiga soal baru tanpa solusi langsung. Pembahasan baru terbuka setelah kamu mencoba sungguh-sungguh.</div><div id="imount"></div>`;
       const host = stageEl.querySelector('#imount');

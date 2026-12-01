@@ -14,7 +14,7 @@ const OPS = {
   Leftrightarrow: '⇔', in: '∈', notin: '∉', cup: '∪', cap: '∩', subset: '⊂', subseteq: '⊆', circ: '∘',
   lt: '<', gt: '>', mid: '∣', sim: '∼', equiv: '≡', cdots: '⋯', ldots: '…', dots: '…', vdots: '⋮',
   forall: '∀', exists: '∃', neg: '¬', perp: '⊥', parallel: '∥', setminus: '∖', mapsto: '↦', star: '⋆',
-  nearrow: '↗', searrow: '↘', uparrow: '↑', downarrow: '↓', lvert: '|', rvert: '|', vert: '|', langle: '⟨', rangle: '⟩', lfloor: '⌊', rfloor: '⌋', bullet: '∙',
+  nearrow: '↗', searrow: '↘', uparrow: '↑', downarrow: '↓', lvert: '|', rvert: '|', vert: '|', langle: '⟨', rangle: '⟩', lfloor: '⌊', rfloor: '⌋', bullet: '∙', square: '□', Box: '□', checkmark: '✓', triangle: '△', angle: '∠', degree: '°', perp: '⊥', parallel: '∥',
 };
 const FUNCS = ['sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'arcsin', 'arccos', 'arctan', 'ln', 'log', 'exp',
   'det', 'max', 'min', 'sup', 'inf', 'deg', 'dim', 'sinh', 'cosh', 'tanh'];

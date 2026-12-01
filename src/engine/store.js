@@ -19,7 +19,7 @@ export function defaultState(now = Date.now()) {
     started: false,
     profile: {
       name: '', exam: 'eas', examDate: '', dailyMinutes: 150, practiceTarget: 10, freeRoam: false,
-      reducedMotion: false, sound: false, examConfig: {}, matrixWeight: 0,
+      reducedMotion: false, sound: false, examConfig: {}, matrixWeight: 15, mathKeyboard: 'auto',
     },
     xp: 0,
     awarded: {},
@@ -37,6 +37,13 @@ export function defaultState(now = Date.now()) {
     campaign: { start: null, diagnostic: null },
     seen: {},
     claimed: {},
+    misc: {},
+    events: [],
+    research: { consent: false, pre: null, post: null },
+    custom: [],
+    crew: null,
+    cloud: null,
+    updatedAt: now,
   };
 }
 
@@ -104,14 +111,15 @@ export function createStore(storage = globalThis.localStorage) {
   if (typeof window !== 'undefined') window.addEventListener('pagehide', flush);
   return {
     get: () => state,
-    update(fn) {
+    update(fn, opts = {}) {
       const r = fn(state);
+      if (opts.touch !== false) state.updatedAt = Date.now();
       clearTimeout(timer);
       timer = setTimeout(flush, 400);
-      subs.forEach((cb) => cb(state));
+      subs.forEach((cb) => cb(state, opts));
       return r;
     },
-    replace(next) { state = next; flush(); subs.forEach((cb) => cb(state)); },
+    replace(next, opts = {}) { state = next; flush(); subs.forEach((cb) => cb(state, { ...opts, replaced: true })); },
     subscribe(cb) { subs.add(cb); return () => subs.delete(cb); },
     flush,
   };

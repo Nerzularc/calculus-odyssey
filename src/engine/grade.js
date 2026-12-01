@@ -107,15 +107,15 @@ const ansValue = (q) => (typeof q.ans === 'string' ? evalNumber(q.ans) : q.ans);
 
 /** Heuristik diagnosis numerik umum (jika tidak ada pesan spesifik). */
 function numericDiagnosis(v, a, topic) {
-  if (!isFinite(v) || !isFinite(a) || Math.abs(a) < 1e-12) return null;
+  if (!isFinite(v) || !isFinite(a) || Math.abs(a) < 1e-12) return [null, null];
   const near = (x, y) => Math.abs(x - y) <= 1e-6 + 2e-3 * Math.abs(y);
-  if (near(v, -a)) return 'Nilainya benar tetapi tandanya terbalik. Periksa lagi tanda minus di setiap langkah.';
-  if (near(v, a / Math.PI) || near(v, a * Math.PI)) return 'Selisihnya tepat sebesar faktor π. Apakah kamu lupa (atau menambahkan) π pada rumus luas/volume?';
-  if (['disk', 'surface'].includes(topic) && near(v, 4 * a)) return 'Hasilmu 4 kali lipat. Sepertinya kamu memakai diameter sebagai jari-jari: jari-jari adalah jarak dari kurva ke sumbu putar.';
-  if (near(v, 2 * a) || near(v, a / 2)) return 'Hasilmu meleset tepat faktor 2. Cek koefisien: faktor ½ dari substitusi, faktor dari aturan rantai, atau batas integral.';
-  if (near(v, 1 / a)) return 'Hasilmu adalah kebalikan dari jawaban. Periksa apakah pembilang dan penyebut tertukar (misalnya Δy/Δx).';
-  if (near(v, a * a) || near(v * v, a)) return 'Hasilmu terkait kuadrat jawaban. Periksa langkah mengkuadratkan/mengakarkan.';
-  return null;
+  if (near(v, -a)) return ['Nilainya benar tetapi tandanya terbalik. Periksa lagi tanda minus di setiap langkah.', 'sign'];
+  if (near(v, a / Math.PI) || near(v, a * Math.PI)) return ['Selisihnya tepat sebesar faktor π. Apakah kamu lupa (atau menambahkan) π pada rumus luas/volume?', 'pi-factor'];
+  if (['disk', 'surface'].includes(topic) && near(v, 4 * a)) return ['Hasilmu 4 kali lipat. Sepertinya kamu memakai diameter sebagai jari-jari: jari-jari adalah jarak dari kurva ke sumbu putar.', 'diameter-radius'];
+  if (near(v, 2 * a) || near(v, a / 2)) return ['Hasilmu meleset tepat faktor 2. Cek koefisien: faktor ½ dari substitusi, faktor dari aturan rantai, atau batas integral.', 'factor-2'];
+  if (near(v, 1 / a)) return ['Hasilmu adalah kebalikan dari jawaban. Periksa apakah pembilang dan penyebut tertukar (misalnya Δy/Δx).', 'reciprocal'];
+  if (near(v, a * a) || near(v * v, a)) return ['Hasilmu terkait kuadrat jawaban. Periksa langkah mengkuadratkan/mengakarkan.', 'square-root'];
+  return [null, null];
 }
 
 /**
@@ -131,7 +131,7 @@ export function grade(q, resp) {
       if (resp === null || resp === undefined || resp === '' || Number.isNaN(idx)) return { correct: false, empty: true, msg: 'Pilih salah satu jawaban dulu.' };
       if (idx === q.ans) return { correct: true };
       const w = wrong.find(([k]) => k === idx);
-      return { correct: false, msg: w ? w[1] : null };
+      return { correct: false, msg: w ? w[1] : null, tag: w?.[2] || null };
     }
     if (fmt === 'num' || fmt === 'slider') {
       if (resp === '' || resp == null) return { correct: false, empty: true, msg: 'Jawaban masih kosong.' };
@@ -140,25 +140,26 @@ export function grade(q, resp) {
       if (numClose(v, a, q.tol)) return { correct: true };
       for (const [w, m] of wrong) {
         const wv = typeof w === 'string' ? evalNumber(w) : w;
-        if (numClose(v, wv, q.tol)) return { correct: false, msg: m };
+        if (numClose(v, wv, q.tol)) return { correct: false, msg: m, tag: null };
       }
-      if (Math.abs(v - a) <= 0.02 * Math.abs(a) + 1e-9 && q.tol == null) return { correct: false, msg: 'Sangat dekat! Periksa pembulatan, atau tulis bentuk eksak seperti 8pi/3 atau sqrt(2).' };
-      return { correct: false, msg: numericDiagnosis(v, a, q.topic) };
+      if (Math.abs(v - a) <= 0.02 * Math.abs(a) + 1e-9 && q.tol == null) return { correct: false, msg: 'Sangat dekat! Periksa pembulatan, atau tulis bentuk eksak seperti 8pi/3 atau sqrt(2).', tag: 'decimal' };
+      const [msg, tag] = numericDiagnosis(v, a, q.topic);
+      return { correct: false, msg, tag };
     }
     if (fmt === 'expr') {
       const opt = { vars: q.vars || ['x'], dom: q.dom, constant: !!q.constant };
       const res = exprEquivalent(resp, q.ans, opt);
-      if (res.ok) return { correct: true, info: res.missingC ? 'Jangan lupa menuliskan konstanta integrasi + C.' : null };
+      if (res.ok) return { correct: true, info: res.missingC ? 'Jangan lupa menuliskan konstanta integrasi + C.' : null, tag: res.missingC ? 'plus-c' : null };
       if (res.reason === 'parse' || res.reason === 'var' || res.reason === 'cannot') return { correct: false, invalid: true, msg: res.msg };
       for (const [w, m] of wrong) {
         try { if (exprEquivalent(resp, w, opt).ok) return { correct: false, msg: m }; } catch (e) { /* abaikan */ }
       }
-      if (res.reason === 'approx') return { correct: false, msg: res.msg };
+      if (res.reason === 'approx') return { correct: false, msg: res.msg, tag: 'decimal' };
       if (res.ratio != null) {
-        if (Math.abs(res.ratio + 1) < 1e-6) return { correct: false, msg: 'Bentuknya tepat, tetapi tandanya terbalik. Lacak tanda minus.' };
-        return { correct: false, msg: `Bentuk ekspresimu benar, tetapi ada faktor pengali yang salah (hasilmu ${+res.ratio.toFixed(4)} kali jawaban). Cek koefisien dari aturan rantai, pangkat, atau substitusi.` };
+        if (Math.abs(res.ratio + 1) < 1e-6) return { correct: false, msg: 'Bentuknya tepat, tetapi tandanya terbalik. Lacak tanda minus.', tag: 'sign' };
+        return { correct: false, msg: `Bentuk ekspresimu benar, tetapi ada faktor pengali yang salah (hasilmu ${+res.ratio.toFixed(4)} kali jawaban). Cek koefisien dari aturan rantai, pangkat, atau substitusi.`, tag: 'coef-factor' };
       }
-      if (res.diff != null) return { correct: false, msg: `Hampir! Ekspresimu hanya berbeda konstanta ${+res.diff.toFixed(4)} dari jawaban. Periksa suku konstantanya.` };
+      if (res.diff != null) return { correct: false, msg: `Hampir! Ekspresimu hanya berbeda konstanta ${+res.diff.toFixed(4)} dari jawaban. Periksa suku konstantanya.`, tag: 'constant-term' };
       return { correct: false, msg: null };
     }
     if (fmt === 'list') {
@@ -180,10 +181,19 @@ export function grade(q, resp) {
       const pos = arr.findIndex((v, i) => v !== i);
       return { correct: false, msg: `Urutan sudah benar sampai langkah ke-${pos}. Langkah ke-${pos + 1} belum tepat: apa yang harus diketahui dulu sebelum melakukannya?` };
     }
-    if (fmt === 'multi') {
-      const parts = q.parts.map((p, i) => grade({ topic: q.topic, ...p }, (resp || [])[i]));
-      const correct = parts.every((p) => p.correct);
-      return { correct, parts, msg: correct ? null : parts.find((p) => !p.correct)?.msg || null };
+    if (fmt === 'multi' || fmt === 'uraian') {
+      // Rubrik per langkah: setiap bagian punya bobot `pts` (bawaan 1). Langkah dinilai mandiri
+      // terhadap kuncinya, sehingga kesalahan di awal tidak otomatis menghapus nilai langkah berikutnya.
+      const parts = q.parts.map((p, i) => {
+        const g = grade({ topic: q.topic, ...p }, (resp || [])[i]);
+        const pts = p.pts ?? 1;
+        const empty = (resp || [])[i] == null || (resp || [])[i] === '';
+        return { ...g, pts, earned: g.correct ? pts : 0, empty, msg: g.correct ? null : (g.msg || (empty ? null : p.fb) || null), fb: p.fb || null, tag: p.tag || g.tag || null };
+      });
+      const total = parts.reduce((a, p) => a + p.pts, 0);
+      const score = parts.reduce((a, p) => a + p.earned, 0);
+      const correct = score === total;
+      return { correct, parts, score, total, msg: correct ? null : parts.find((p) => !p.correct && p.msg)?.msg || null };
     }
   } catch (e) {
     return { correct: false, invalid: true, msg: e instanceof MathError ? e.message : 'Penulisan jawaban belum bisa dibaca.' };
@@ -200,5 +210,6 @@ export function answerText(q) {
   if (q.fmt === 'list') return q.ans.map((a) => `$${tx(a)}$`).join(', ');
   if (q.fmt === 'order') return q.items.map((s, i) => `${i + 1}. ${s}`).join('\n');
   if (q.fmt === 'multi') return q.parts.map((p) => `**${p.label}**: ${answerText(p)}`).join('\n');
+  if (q.fmt === 'uraian') return q.parts.map((p) => `- ${p.label} ${answerText(p)} (${p.pts ?? 1} poin)`).join('\n');
   return `$${q.ansTex || tx(q.ans)}$`;
 }

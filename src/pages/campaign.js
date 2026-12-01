@@ -39,9 +39,9 @@ export function render(root, { app, params }) {
           <div class="blocks">${blocks.map((b) => `<div style="flex:${b.minutes};background:${BLOCK_COLORS[b.kind]}" title="${esc(b.name)}: ${b.minutes} menit">${b.minutes}′</div>`).join('')}</div>
           <div class="stack" style="margin-top:12px">${blocks.map((b) => `<a class="topic-row" href="${href[b.kind]}"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${BLOCK_COLORS[b.kind]};margin-right:8px"></i>${esc(b.name)}</span><span class="small">${b.minutes} menit ›</span></a>`).join('')}</div>
           <p class="small muted" style="margin-top:10px">Durasi harian bisa diatur (saat ini ${st.profile.dailyMinutes} menit) di <a href="#/settings">Pengaturan</a>. Istirahat 5 menit di antara blok membantu ingatan mengendap.</p>
-          <hr class="soft"><h3>Kampanye revisi matriks (opsional)</h3>
+          <hr class="soft"><h3>Tambahan Minggu 15: Matriks (masuk EAS)</h3>
           ${MATRIX_DAYS.map((m) => `<div class="spread small" style="padding:4px 0"><span><b>${m.day}</b> · ${esc(m.title)}</span><span>${m.topics.map((t) => `<a href="#/learn/${t}">${esc(TOPIC[t].name)}</a>`).join(' · ')}</span></div>`).join('')}
-          <p class="small muted">Bobot matriks dalam EAS/ujian akhir bisa diatur di Pengaturan.</p></div>
+          <p class="small muted">Matriks ada di RPS Minggu 15 sehingga termasuk cakupan EAS. Sisipkan dua sesi ini setelah Hari 14 bila targetmu EAS. Proporsinya di simulasi EAS bisa diatur di Pengaturan.</p></div>
       </div>`;
   };
   draw();

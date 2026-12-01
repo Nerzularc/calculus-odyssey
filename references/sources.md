@@ -4,8 +4,8 @@ Dokumen ini mencatat setiap sumber yang dipakai, apa yang dipelajari darinya, ba
 
 ## Status bahan sumber utama (penting)
 
-- **RPS dan Diktat Kuliah Kalkulus 1 ITS 2023 tidak diunggah** ke sesi pembuatan aplikasi ini. Karena itu **tidak ada** rujukan nomor halaman diktat di aplikasi, dan tidak ada konten yang diklaim berasal langsung dari diktat.
-- Cakupan topik dan nomor subbab (1.1–6.6, Pekan 14, Lampiran B) diambil dari **master prompt** pengguna yang mendeskripsikan RPS/diktat, lalu dicek silang dengan dokumen publik ITS (RPS SM234101, RPS SM234151, Module Handbook, jadwal ETS/EAS SKPB). Dokumen publik menunjukkan cakupan master prompt paling cocok dengan mata kuliah **SM234151 Matematika (3 SKS)**.
+- **RPS (jadwal 16 minggu) sudah diverifikasi** dari foto RPS yang dikirim pengguna (1 Des 2026): setiap topik punya nomor minggu, dan cakupan Kuis 1 (M1–3), ETS (M1–7), Kuis 2 (M9–11), EAS (M9–15) mengikuti tabel itu. **Isi Diktat Kalkulus 1 ITS 2023 belum tersedia**, jadi tidak ada nomor halaman diktat yang dikutip dan tidak ada konten yang diklaim berasal langsung dari diktat.
+- Dokumen publik ITS (RPS SM234101, RPS SM234151, Module Handbook, jadwal ETS/EAS SKPB) dipakai sebagai pembanding.
 - Klasifikasi konten di aplikasi:
   1. **Didukung dokumen ITS (publik):** urutan topik, label subbab, struktur asesmen (Kuis 1, ETS, Kuis 2, EAS; ujian tulis 100 menit), istilah "Teorema Fundamental Kalkulus".
   2. **Dari referensi akademik eksternal:** struktur sesi & pola soal ujian (MIT OCW 18.01/18.01SC), strategi irisan/cakram/cincin/panjang busur (OpenStax Calculus Vol. 1 §6.1–6.4), mekanika belajar (meta-analisis di bawah).
@@ -105,3 +105,16 @@ Dokumen ini mencatat setiap sumber yang dipakai, apa yang dipelajari darinya, ba
 - **Font**: Outfit dan Nunito Sans dari Google Fonts (SIL Open Font License); aplikasi tetap berfungsi dengan font sistem bila offline.
 - **Kode aplikasi**: MIT (lihat `package.json`).
 
+
+## Riset pola soal ETS/EAS Kalkulus 1 ITS (untuk Mode Uraian dan kalibrasi)
+
+Ringkasan lengkap: [`docs/pola-soal-ets-eas.md`](../docs/pola-soal-ets-eas.md). Hanya pola (format, durasi, jenis tugas, rubrik) yang diambil; tidak ada soal arsip yang disalin, dan semua soal uraian ditulis baru dengan generator angka.
+
+| Sumber | Yang dipelajari | Dampak pada aplikasi |
+|---|---|---|
+| Jadwal ETS/EAS Bersama SKPB ITS Gasal 2024/2025 dan 2025/2026 (its.ac.id) | Ujian bersama SM234101 di minggu 8 dan 16, slot 100 menit | Durasi simulasi 100 menit; ETS/EAS sebagai ujian bersama |
+| RPS Matematika 1 / Kalkulus 1–2 ITS (its.ac.id) | Kuis tertulis 50–60 menit, ETS 100 menit, bentuk esai | Format bawaan simulasi = uraian |
+| Studocu “Kalkulus I – Calculus I” ITS (pratinjau arsip EAS 2022/2024, EAS Matematika 1) | Pola: analisis fungsi lengkap (asimtot, naik-turun, cekung, sketsa), keterdiferensialan fungsi nilai mutlak, optimasi geometri, turunan komposit | Soal ur-analysis, ur-asym, ur-diffabs, ur-cone, ur-triangle, ur-chain |
+| Scribd “Soal UAS dan UTS Matematika 1 2016–2019” (TPB ITS, pratinjau) | 100 menit, sifat tertutup; garis singgung kurva implisit, antiturunan dengan syarat awal, optimasi tabung | ur-implicit, ur-ivp, ur-cylinder |
+| StudyX (cuplikan ETS Bersama 2024/2025) | Kontinuitas dengan parameter k, turunan akar fungsi rasional | ur-contk, ur-chain |
+| W. B. Wicaksono dkk., Pembahasan Tugas 2 Responsi Kalkulus I 2023/2024 (rubrik) | Poin per langkah, langkah tersulit paling berat, kredit parsial, metode wajib | Rubrik `pts` per langkah dan penilaian langkah mandiri |

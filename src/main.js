@@ -1,4 +1,5 @@
 // Titik masuk: shell, router hash (aman untuk subpath GitHub Pages), pelacak waktu belajar.
+import { installMathKeyboard } from './ui/mathkeys.js';
 import { app, store } from './app.js';
 import { params, $, modal, esc } from './ui/dom.js';
 import { brandMark, miuSVG } from './ui/art.js';
@@ -15,14 +16,21 @@ import * as Boss from './pages/boss.js';
 import * as Progress from './pages/progress.js';
 import * as Campaign from './pages/campaign.js';
 import * as Settings from './pages/settings.js';
+import * as Account from './pages/account.js';
+import * as Pilot from './pages/pilot.js';
+import * as Bank from './pages/bank.js';
+import * as Kru from './pages/kru.js';
+import { registerCustom } from './data/bank.js';
+import { startCloudSync } from './cloudsync.js';
+import { cloudEnabled, currentUser } from './cloud.js';
 
 const NAV = [
   ['dashboard', '🏠', 'Dasbor'], ['map', '🗺️', 'Peta Petualangan'], ['campaign', '📅', 'Kampanye 14 Hari'], ['learn', '📜', 'Ruang Belajar'],
-  ['arena', '⚔️', 'Arena Soal'], ['lab', '🔬', 'Laboratorium'], ['boss', '🐉', 'Arena Boss & Ujian'], 'sep',
-  ['formulas', '📖', 'Jurnal Rumus'], ['mistakes', '🛠️', 'Jurnal Kesalahan'], ['progress', '📈', 'Progres & Analitik'], ['settings', '⚙️', 'Pengaturan'],
+  ['arena', '⚔️', 'Arena Soal'], ['lab', '🔬', 'Laboratorium'], ['boss', '🐉', 'Arena Boss & Ujian'], ['kru', '⛵', 'Kru Kapal'], 'sep',
+  ['formulas', '📖', 'Jurnal Rumus'], ['mistakes', '🛠️', 'Jurnal Kesalahan'], ['progress', '📈', 'Progres & Analitik'], ['pilot', '🧪', 'Pilot & Data'], ['bank', '✍️', 'Bank Soal Kontribusi'], ['akun', '👤', 'Akun & Sinkronisasi'], ['settings', '⚙️', 'Pengaturan'],
 ];
-const ROUTES = { dashboard: Dashboard, map: MapPage, learn: Learn, arena: Arena, lab: Lab, formulas: Formulas, mistakes: Mistakes, boss: Boss, progress: Progress, campaign: Campaign, settings: Settings };
-const TITLES = { dashboard: 'Dasbor Kapten', map: 'Peta Kepulauan', learn: 'Ruang Belajar', arena: 'Arena Soal', lab: 'Laboratorium Matematika', formulas: 'Jurnal Rumus', mistakes: 'Jurnal Kesalahan', boss: 'Arena Boss & Simulasi Ujian', progress: 'Progres & Analitik', campaign: 'Kampanye 14 Hari', settings: 'Pengaturan' };
+const ROUTES = { dashboard: Dashboard, map: MapPage, learn: Learn, arena: Arena, lab: Lab, formulas: Formulas, mistakes: Mistakes, boss: Boss, progress: Progress, campaign: Campaign, settings: Settings, akun: Account, pilot: Pilot, bank: Bank, kru: Kru };
+const TITLES = { dashboard: 'Dasbor Kapten', map: 'Peta Kepulauan', learn: 'Ruang Belajar', arena: 'Arena Soal', lab: 'Laboratorium Matematika', formulas: 'Jurnal Rumus', mistakes: 'Jurnal Kesalahan', boss: 'Arena Boss & Simulasi Ujian', progress: 'Progres & Analitik', campaign: 'Kampanye 14 Hari', settings: 'Pengaturan', akun: 'Akun & Sinkronisasi' };
 
 const root = document.getElementById('app');
 let cleanup = null;
@@ -52,7 +60,8 @@ app.refreshTop = () => {
   const s = store.get();
   const L = levelFromXp(s.xp), st = streak(s);
   el.innerHTML = `<span class="stat-pill" title="${esc(titleOf(L.level))}">⚓ Lv ${L.level} <span class="xpbar"><i style="width:${Math.round((L.into / L.need) * 100)}%"></i></span></span>
-    <span class="stat-pill hide-sm">✨ ${s.xp} XP</span><span class="stat-pill" title="Runtun pemaaf: 2 hari jeda per minggu tidak memutus runtun">🔥 ${st.days} hari</span>`;
+    <span class="stat-pill hide-sm">✨ ${s.xp} XP</span><span class="stat-pill" title="Runtun pemaaf: 2 hari jeda per minggu tidak memutus runtun">🔥 ${st.days} hari</span>
+    ${cloudEnabled() ? (currentUser() ? `<a class="stat-pill" href="#/akun" style="text-decoration:none;color:inherit" title="${esc(currentUser().email || '')}">${{ saving: '⏫', pending: '⏳', syncing: '🔄', error: '⚠️' }[app.cloud?.status] || '☁️'} ${esc((currentUser().user_metadata?.full_name || currentUser().email || 'Akun').split(' ')[0].slice(0, 14))}</a>` : '<a class="btn sm primary" href="#/akun">Masuk</a>') : ''}`;
 };
 
 function ensureShell() {
@@ -74,6 +83,8 @@ async function route() {
   const p = params();
   const page = p.parts[0] || '';
   document.documentElement.classList.toggle('reduce-motion', !!store.get().profile.reducedMotion);
+  installMathKeyboard(() => store.get().profile.mathKeyboard);
+  registerCustom((store.get().custom || []).filter((c) => c.active && c.valid).map((c) => c.q));
   if (!page) {
     root.innerHTML = '';
     cleanup = Landing.render(root, { params: p, app }) || null;
@@ -82,7 +93,10 @@ async function route() {
   }
   ensureShell();
   const mod = ROUTES[page] || Dashboard;
-  const view = $('#view');
+  // Ganti elemen view setiap navigasi agar listener halaman sebelumnya ikut terbuang.
+  const old = $('#view');
+  const view = old.cloneNode(false);
+  old.replaceWith(view);
   view.className = 'content' + (page === 'map' ? ' wide' : '');
   $('#page-title').textContent = TITLES[page] || '';
   document.querySelectorAll('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === page));
@@ -100,7 +114,10 @@ async function route() {
 }
 
 window.addEventListener('hashchange', route);
+app.rerender = route;
+const hadAuthCode = /[?&](code|error)=/.test(location.search);
 route();
+startCloudSync(app).then(() => { if (hadAuthCode) route(); app.refreshTop(); });
 
 // ---- Pelacak waktu belajar aktif & saran istirahat (tidak memaksa) ----
 let lastActive = Date.now(), focusStart = Date.now(), breakShown = false;

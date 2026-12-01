@@ -4,6 +4,7 @@ import { solutionHTML } from '../ui/question.js';
 import { esc, fmtDate, on } from '../ui/dom.js';
 import { miuEl } from '../ui/art.js';
 import { DAY_MS } from '../engine/store.js';
+import { misconceptionList, misconceptionTopics, MISC_GAPS } from '../engine/progress.js';
 
 export function render(root, { app }) {
   let filter = 'open';
@@ -14,6 +15,8 @@ export function render(root, { app }) {
     const due = all.filter((m) => !m.resolved && m.nextReview <= Date.now()).length;
     root.innerHTML = `<h1>🛠️ Jurnal Kesalahan</h1>
       <p class="muted">Setiap jawaban keliru tercatat di sini beserta diagnosisnya. Memperbaiki kesalahan lama (benar tanpa petunjuk) memberi +15 XP. Kesalahan adalah peta, bukan hukuman.</p>
+      ${miscMap(s)}
+      <h2 style="margin-top:22px">Daftar soal keliru</h2>
       <div class="pill-tabs" style="margin-bottom:14px"><button data-f="open" class="${filter === 'open' ? 'on' : ''}">Terbuka (${all.filter((m) => !m.resolved).length})</button><button data-f="due" class="${filter === 'due' ? 'on' : ''}">Jatuh tempo (${due})</button><button data-f="done" class="${filter === 'done' ? 'on' : ''}">Sudah diperbaiki (${all.filter((m) => m.resolved).length})</button></div>
       ${list.length ? `<div class="stack">${list.map((m) => {
         const base = QUESTION[m.baseId];
@@ -31,3 +34,23 @@ export function render(root, { app }) {
   on(root, 'click', '[data-later]', (e, b) => { app.store.update((s) => { const m = s.mistakes.find((x) => x.id === b.dataset.later); if (m) m.nextReview = Date.now() + DAY_MS; }); draw(); });
   draw();
 }
+
+/** Peta miskonsepsi: pola kesalahan lintas soal, dengan jadwal review berjarak masing-masing. */
+function miscMap(s) {
+  const list = misconceptionList(s);
+  if (!list.length) return `<div class="card" style="margin-top:12px"><h3 style="margin:0">🧩 Peta Miskonsepsi</h3><p class="muted small" style="margin:6px 0 0">Belum ada pola kesalahan yang terdeteksi. Setiap langkah uraian yang keliru dan pola umum (tanda, faktor π, faktor 2, dan lainnya) akan dicatat di sini.</p></div>`;
+  const now = Date.now();
+  return `<div class="card" style="margin-top:12px"><h3 style="margin:0">🧩 Peta Miskonsepsi</h3>
+    <p class="muted small" style="margin:6px 0 10px">Kesalahan dikelompokkan menurut penyebabnya, bukan per soal. Tiap pola diulang pada +${MISC_GAPS.join(', +')} hari; tiga review benar tanpa petunjuk berarti teratasi.</p>
+    <div class="stack">${list.map((m) => {
+      const due = !m.resolved && m.nextReview != null && m.nextReview <= now;
+      const topics = misconceptionTopics(s, m.fam).filter((t) => TOPIC[t]).map((t) => TOPIC[t].name);
+      return `<div class="misc-row ${m.resolved ? 'done' : due ? 'due' : ''}">
+        <div><b>${esc(m.info.name)}</b> <span class="chip ${m.resolved ? '' : 'coral'}">${m.n}× muncul</span>
+          ${m.resolved ? `<span class="chip">✔ Teratasi ${fmtDate(m.resolved)}</span>` : `<span class="chip ${due ? 'gold' : ''}">Review ${m.stage}/${MISC_GAPS.length} · ${due ? 'sekarang' : fmtDate(m.nextReview)}</span>`}
+          <div class="small" style="margin-top:4px">${esc(m.info.fix)}</div>
+          ${topics.length ? `<div class="small muted" style="margin-top:2px">Muncul di: ${esc(topics.join(', '))}</div>` : ''}</div>
+        ${m.resolved ? '' : `<a class="btn sm ${due ? 'teal' : ''}" href="#/arena?mode=misc&tag=${m.fam}">🎯 Latih</a>`}</div>`;
+    }).join('')}</div></div>`;
+}
+

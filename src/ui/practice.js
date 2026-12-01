@@ -6,7 +6,7 @@ import { addMistake } from '../engine/progress.js';
 import { MIU } from '../data/dialog.js';
 import { DAY_MS } from '../engine/store.js';
 
-export function practiceQuestion(el, q, { app, mode = 'practice', onNext, progress, nextLabel, onResult, record = true } = {}) {
+export function practiceQuestion(el, q, { app, mode = 'practice', onNext, progress, nextLabel, onResult, record = true, extra = null } = {}) {
   const mount = (qq) => mountQuestion(el, qq, {
     mode, acc: app.acc(), progress, nextLabel,
     onFirst: (r) => {
@@ -15,6 +15,7 @@ export function practiceQuestion(el, q, { app, mode = 'practice', onNext, progre
           qid: qq.id, baseId: qq.baseId || qq.id, seed: qq.seed ?? null, topic: qq.topic, level: qq.level, cat: qq.cat, fmt: qq.fmt,
           ok: r.ok, hint: r.hint, variant: !!qq.variant, boss: !!qq.boss, mode: mode === 'challenge' ? 'challenge' : 'practice',
           given: r.given, correctText: answerText(qq), diag: r.diag,
+          ...(r.total ? { score: r.score, total: r.total } : {}), tags: r.tags?.length ? r.tags : null, ...(extra || {}),
         });
       }
       onResult?.(r, qq);

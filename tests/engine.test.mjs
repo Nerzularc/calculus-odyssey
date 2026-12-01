@@ -141,9 +141,10 @@ test('streak is forgiving (2 freezes per week) and quests track activity', () =>
 test('exam: build, timer, grading and readiness', () => {
   const s = defaultState();
   const cfg = examConfig(s, 'eas');
-  const ex = buildExam(cfg, 42);
+  assert.equal(cfg.style, 'uraian', 'ITS-style essay exam is the default');
+  const ex = buildExam(cfg, 42, 'campuran');
   assert.equal(ex.qids.length, cfg.count);
-  assert.deepEqual(buildExam(cfg, 42).qids, ex.qids, 'deterministic by seed');
+  assert.deepEqual(buildExam(cfg, 42, 'campuran').qids, ex.qids, 'deterministic by seed');
   const qs = examQuestions(ex);
   assert.ok(qs.some((q) => q.fmt === 'multi'), 'includes multi-step problem');
   assert.equal(remainingMs(ex, ex.startedAt + 60000), ex.durationMs - 60000);
@@ -153,10 +154,19 @@ test('exam: build, timer, grading and readiness', () => {
   const res = gradeExam(ex, ex.startedAt + 1000);
   assert.equal(res.total, cfg.count);
   assert.ok(res.pct >= 0 && res.pct <= 100);
-  const r = readiness(s, cfg.islands);
+  const r = readiness(s, cfg.topics);
   assert.ok(r.pct >= 0 && r.pct <= 100 && r.caution);
-  const s2 = defaultState(); s2.profile.matrixWeight = 20;
-  assert.ok(examConfig(s2, 'eas').islands.includes('matriks'));
+  assert.ok(examConfig(s, 'eas').islands.includes('matriks'), 'EAS covers week 15 matrices by default');
+  assert.ok(!examConfig(s, 'ets').topics.includes('tangent'), 'ETS = weeks 1-7, no derivatives');
+  assert.deepEqual(examConfig(s, 'kuis1').topics, ['real', 'abs', 'line', 'conic', 'func']);
+  assert.ok(!examConfig(s, 'kuis2').topics.includes('ftc'), 'Kuis 2 = weeks 9-11');
+  const s2 = defaultState(); s2.profile.matrixWeight = 0;
+  assert.ok(!examConfig(s2, 'eas').islands.includes('matriks'));
+  for (const k of ['kuis1', 'ets', 'kuis2', 'eas', 'mock']) {
+    const ex = buildExam(examConfig(s, k), 7);
+    const allowed = examConfig(s, k).topics;
+    assert.ok(examQuestions(ex).every((q) => allowed.includes(q.topic)), `${k}: questions within coverage`);
+  }
 });
 
 test('world: islands unlock by prerequisite mastery; boss rewards accessory', () => {
@@ -196,3 +206,161 @@ test('campaign: 14 days, schedule scales, diagnostic covers 7 islands', () => {
   assert.ok(d.tasks.some((t) => t.kind === 'exam'));
   assert.ok(QUESTION['disk-6']);
 });
+
+import { decideSync } from '../src/engine/sync.js';
+test('cloud sync decisions', () => {
+  const fresh = defaultState();
+  const used = defaultState(); used.xp = 50; used.totals.att = 5; used.updatedAt = 5000;
+  const remote = (xp, at) => { const r = defaultState(); r.xp = xp; r.totals.att = 3; r.updatedAt = at; return { state: r, updated_at: new Date(at).toISOString() }; };
+  assert.equal(decideSync(used, null, 'u1'), 'push', 'no cloud row → upload');
+  assert.equal(decideSync({ ...used, cloud: { userId: 'u0', syncedAt: 1 } }, null, 'u1'), 'ask', 'device holds another account\'s data → ask');
+  assert.equal(decideSync(fresh, remote(80, 4000), 'u1'), 'pull', 'empty device → download');
+  assert.equal(decideSync(used, remote(80, 4000), 'u1'), 'ask', 'unlinked device with data → ask');
+  const linked = { ...used, cloud: { userId: 'u1', syncedAt: 10000 }, updatedAt: 20000 };
+  assert.equal(decideSync(linked, remote(80, 9000), 'u1'), 'push', 'only local changed');
+  assert.equal(decideSync({ ...linked, updatedAt: 9000 }, remote(80, 30000), 'u1'), 'pull', 'only cloud changed');
+  assert.equal(decideSync(linked, remote(80, 30000), 'u1'), 'ask', 'both changed');
+  assert.equal(decideSync({ ...linked, updatedAt: 10000 }, remote(80, 10000), 'u1'), 'none');
+});
+
+test('exam: ITS-style essay format with rubric scoring', async () => {
+  const { QUESTIONS } = await import('../src/data/bank.js');
+  const { TOPIC } = await import('../src/data/bank.js');
+  const s = defaultState();
+  for (const mode of ['kuis1', 'ets', 'kuis2', 'eas']) {
+    const cfg = examConfig(s, mode);
+    for (let seed = 1; seed <= 20; seed++) {
+      const ex = buildExam(cfg, seed);
+      assert.equal(ex.style, 'uraian');
+      assert.equal(ex.qids.length, cfg.essays, `${mode}: ${cfg.essays} nomor`);
+      const qs = examQuestions(ex);
+      assert.ok(qs.every((q) => cfg.topics.includes(q.topic)), `${mode}: topics in scope`);
+      assert.ok(qs.every((q) => q.fmt === 'uraian' || q.fmt === 'multi'), `${mode}: essay items only`);
+      assert.ok(qs.filter((q) => TOPIC[q.topic].island === 'matriks').length <= 1, 'at most one matrix item');
+      assert.equal(new Set(qs.map((q) => q.topic)).size, qs.length, `${mode}: distinct topics`);
+      const weeks = qs.map((q) => TOPIC[q.topic].week ?? 99);
+      assert.deepEqual(weeks, weeks.slice().sort((a, b) => a - b), 'ordered like an exam paper');
+    }
+  }
+  // Rubrik: jawab benar semua langkah kecuali satu → nilai parsial sesuai poin.
+  const cfg = examConfig(s, 'eas');
+  const ex = buildExam(cfg, 7);
+  const qs = examQuestions(ex);
+  const resp = (p) => (p.fmt === 'list' ? p.ans.map(String).join(', ') : ['mc', 'tf'].includes(p.fmt) ? p.ans : String(p.ans));
+  qs.forEach((q, i) => { ex.answers[i] = q.parts.map(resp); });
+  const ur = qs.findIndex((q) => q.fmt === 'uraian');
+  ex.answers[ur][0] = '';
+  const res = gradeExam(ex, ex.startedAt + 1000);
+  const q = qs[ur], tot = q.parts.reduce((a, p) => a + p.pts, 0);
+  assert.ok(Math.abs(res.items[ur].earned - (tot - q.parts[0].pts) / tot) < 1e-3, 'partial credit by rubric points');
+  assert.equal(res.items[ur].steps[0].earned, 0);
+  assert.ok(res.items.filter((_, i) => i !== ur).every((it) => it.earned === 1));
+  assert.ok(QUESTIONS.filter((x) => x.fmt === 'uraian').length >= 25, 'essay bank size');
+});
+
+test('misconceptions: tags map to families with their own spaced review', async () => {
+  const { recordAttempt, dueMisconceptions, misconceptionList } = await import('../src/engine/progress.js');
+  const { familyOf, STEP_TAGS, MISC } = await import('../src/data/misconceptions.js');
+  const { QUESTIONS } = await import('../src/data/bank.js');
+  // setiap label langkah uraian harus punya keluarga
+  for (const q of QUESTIONS.filter((x) => x.fmt === 'uraian')) for (const p of q.parts) assert.ok(familyOf(p.tag), `${q.id}: tag ${p.tag} unmapped`);
+  for (const t of STEP_TAGS) assert.ok(MISC[familyOf(t)], t);
+  const s = defaultState();
+  const t0 = Date.UTC(2026, 11, 1, 3);
+  recordAttempt(s, { qid: 'ur-washer', baseId: 'ur-washer', topic: 'disk', level: 3, cat: 'D', fmt: 'uraian', ok: false, tags: ['washer-square', 'pi-factor'] }, t0);
+  assert.equal(s.misc['volume-setup'].n, 1);
+  assert.equal(s.misc['pi-factor'].n, 1);
+  assert.deepEqual(dueMisconceptions(s, t0), []);
+  const day = 86400000;
+  assert.deepEqual(dueMisconceptions(s, t0 + day).sort(), ['pi-factor', 'volume-setup']);
+  // review sebelum jatuh tempo tidak memajukan tahap (jarak terjaga)
+  recordAttempt(s, { qid: 'x', topic: 'disk', level: 2, ok: true, reviewTag: 'volume-setup' }, t0 + 1000);
+  assert.equal(s.misc['volume-setup'].stage, 0);
+  let t = t0 + day;
+  for (const gap of [3, 7]) { recordAttempt(s, { qid: 'x', topic: 'disk', level: 2, ok: true, reviewTag: 'volume-setup' }, t); t += gap * day; }
+  assert.equal(s.misc['volume-setup'].stage, 2);
+  recordAttempt(s, { qid: 'x', topic: 'disk', level: 2, ok: true, reviewTag: 'volume-setup' }, t);
+  assert.ok(s.misc['volume-setup'].resolved, 'resolved after three spaced successes');
+  assert.equal(misconceptionList(s).at(-1).fam, 'volume-setup', 'resolved sorted last');
+  // kesalahan baru membuka kembali
+  recordAttempt(s, { qid: 'y', topic: 'disk', level: 2, ok: false, tags: ['disk-radius'] }, t + day);
+  assert.equal(s.misc['volume-setup'].resolved, null);
+  assert.equal(s.misc['volume-setup'].n, 2);
+});
+
+test('validator: built-in bank passes, broken contributions are rejected with reasons', async () => {
+  const { validateQuestion, normalizeCustom } = await import('../src/engine/validate.js');
+  const { QUESTIONS, registerCustom, QUESTION } = await import('../src/data/bank.js');
+  for (const q of QUESTIONS.filter((x) => ['num', 'expr', 'list', 'mc'].includes(x.fmt))) {
+    const r = validateQuestion(q);
+    assert.ok(r.ok, `${q.id}: ${r.errors.join('; ')}`);
+  }
+  const good = normalizeCustom({ topic: 'chain', level: 2, fmt: 'expr', q: 'Turunan dari $(2x+1)^3$ adalah…', ans: '6(2x+1)^2', obj: 'rantai',
+    hints: ['a', 'b', 'c'], sol: [['$6(2x+1)^2$', 'rantai']], wrong: [['3(2x+1)^2', 'lupa turunan dalam']], verify: { k: 'deriv', f: '(2x+1)^3' } });
+  assert.ok(validateQuestion(good, { custom: true }).ok);
+  const badKey = { ...good, ans: '3(2x+1)^2', wrong: [] };
+  assert.match(validateQuestion(badKey, { custom: true }).errors.join(' '), /Verifikasi independen gagal/);
+  const sameWrong = { ...good, wrong: [['6(2x+1)^2', 'x']] };
+  assert.match(validateQuestion(sameWrong, { custom: true }).errors.join(' '), /dinilai benar/);
+  const badTex = { ...good, q: 'Hitung $\\frac{1}{$ ini' };
+  assert.ok(!validateQuestion(badTex, { custom: true }).ok);
+  const fewHints = { ...good, hints: ['a'] };
+  assert.match(validateQuestion(fewHints, { custom: true }).errors.join(' '), /3 petunjuk/);
+  const dup = { ...good, id: 'c-dup', q: QUESTIONS[0].q };
+  assert.match(validateQuestion(dup, { custom: true }).errors.join(' '), /sama persis/);
+  const intQ = normalizeCustom({ topic: 'ftc', level: 1, fmt: 'num', q: 'Hitung $\\int_0^2 3x^2\\,dx$.', ans: '8', obj: 'tfk', hints: ['a', 'b', 'c'], sol: [['8', '']], verify: { k: 'int', f: '3x^2', a: '0', b: '2' } });
+  assert.ok(validateQuestion(intQ, { custom: true }).ok, validateQuestion(intQ, { custom: true }).errors.join());
+  // pendaftaran ke bank hanya untuk latihan
+  const n = QUESTIONS.length;
+  registerCustom([good]);
+  assert.equal(QUESTIONS.length, n + 1);
+  assert.ok(QUESTION[good.id]?.custom);
+  registerCustom([]);
+  assert.equal(QUESTIONS.length, n);
+});
+
+test('telemetry: events, consent, parallel pre/post forms and normalized gain', async () => {
+  const T = await import('../src/engine/telemetry.js');
+  const { recordAttempt } = await import('../src/engine/progress.js');
+  const s = defaultState();
+  recordAttempt(s, { qid: 'chain-1', topic: 'chain', level: 1, fmt: 'expr', ok: true }, 1000);
+  assert.equal(s.events.at(-1).type, 'attempt');
+  assert.equal(T.pendingEvents(s).length, 1);
+  T.setConsent(s, true, 2000);
+  assert.match(s.research.pid, /^P-[A-Z0-9]{6}$/);
+  s.research.sentT = 1500;
+  assert.deepEqual(T.pendingEvents(s).map((e) => e.type), ['consent-on']);
+  const csv = T.eventsCSV(s);
+  assert.ok(csv.split('\n')[0].startsWith('pid,t,iso,type'));
+  assert.equal(csv.split('\n').length, 3);
+  const pre = T.buildPilotTest('pre'), post = T.buildPilotTest('post');
+  assert.equal(pre.length, T.PILOT_TOPICS.length);
+  assert.deepEqual(pre.map((q) => q.baseId), post.map((q) => q.baseId), 'same item structure');
+  assert.notDeepEqual(pre.map((q) => JSON.stringify(q.ans)), post.map((q) => JSON.stringify(q.ans)), 'different numbers');
+  assert.equal(T.normalizedGain(40, 70), 0.5);
+  assert.equal(T.normalizedGain(null, 70), null);
+  for (let i = 0; i < 3100; i++) T.logEvent(s, 'x', {}, 3000 + i);
+  assert.equal(s.events.length, T.EVENT_CAP);
+});
+
+test('crew: ISO week, weekly stats and cooperative goals without ranking', async () => {
+  const C = await import('../src/engine/crew.js');
+  assert.equal(C.isoWeek(new Date(2026, 11, 1, 12).getTime()), '2026-W49');
+  assert.equal(C.isoWeek(new Date(2027, 0, 1, 12).getTime()), '2026-W53');
+  assert.equal(C.isoWeek(new Date(2026, 0, 1, 12).getTime()), '2026-W01');
+  const s = defaultState();
+  const now = new Date(2026, 11, 2, 12).getTime();
+  s.log['2026-12-01'] = { att: 10, ok: 7, reviews: 2, ms: 30 * 60000 };
+  s.log['2026-11-29'] = { att: 5, ok: 5, reviews: 0, ms: 0 }; // minggu lalu
+  s.events.push({ t: now, type: 'attempt', fmt: 'uraian' });
+  const st = C.weekStats(s, now);
+  assert.deepEqual(st, { week: '2026-W49', solved: 7, reviews: 2, essays: 1, minutes: 30 });
+  const members = [{ user_id: 'b', display_name: 'Zaki' }, { user_id: 'a', display_name: 'Ayu' }, { user_id: 'c', display_name: 'Bima' }];
+  const rows = [{ user_id: 'a', week: st.week, solved: 40, reviews: 6, essays: 3 }, { user_id: 'b', week: st.week, solved: 3, reviews: 0, essays: 0 }, { user_id: 'c', week: '2026-W48', solved: 99 }];
+  const G = C.crewGoals(members, rows, st.week);
+  assert.equal(G.goals.find((g) => g.key === 'solved').target, 75, 'target scales with crew size');
+  assert.equal(G.goals.find((g) => g.key === 'solved').have, 43, 'only this week counts');
+  assert.deepEqual(G.contributed, { a: true, b: false, c: false });
+  assert.deepEqual(C.membersForDisplay(members).map((m) => m.display_name), ['Ayu', 'Bima', 'Zaki'], 'sorted by name, not score');
+});
+

@@ -4,6 +4,7 @@ import { DAYS } from '../engine/campaign.js';
 import { QUESTIONS } from '../data/bank.js';
 import { islandStatus, islandProgress } from '../engine/world.js';
 import { esc } from '../ui/dom.js';
+import { cloudEnabled, currentUser } from '../cloud.js';
 
 export function render(root, { app }) {
   const s = app.s;
@@ -20,6 +21,7 @@ export function render(root, { app }) {
           <div class="row" style="margin-top:24px">
             <a class="btn primary lg" href="#/${started ? 'dashboard' : 'campaign'}" data-start>⚓ ${started ? 'Lanjutkan Petualangan' : 'Mulai Petualangan'}</a>
             <a class="btn lg" href="#/map" data-start>🗺️ Lihat Peta</a>
+            ${cloudEnabled() && !currentUser() ? '<a class="btn lg" href="#/akun" data-start>👤 Masuk / Daftar</a>' : ''}
           </div>
         </div>
         ${miuEl('happy', app.acc())}

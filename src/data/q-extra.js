@@ -55,3 +55,44 @@ export const Q_EXTRA = [
     sol: [['Skalar harus tak nol', 'Agar operasi bisa dibalik.']],
   },
 ];
+
+// Minggu 2 · 1.3 Grafik Persamaan: titik potong & simetri (ditambahkan setelah verifikasi RPS).
+export const Q_GRAFIK = [
+  {
+    id: 'graf-1', topic: 'conic', level: 1, cat: 'C', fmt: 'list',
+    obj: 'Menentukan titik potong grafik dengan sumbu-x.',
+    q: r`Tentukan absis titik potong grafik $y=x^2-x-6$ dengan sumbu-$x$ (pisahkan koma).`, ans: [3, -2],
+    wrong: [[[-6], 'Itu titik potong dengan sumbu-y (x = 0). Untuk sumbu-x, isi y = 0.']],
+    hints: ['Titik potong sumbu-x: y = 0.', 'Selesaikan x² − x − 6 = 0.', '(x − 3)(x + 2) = 0.'],
+    sol: [[r`$x^2-x-6=0 \Rightarrow (x-3)(x+2)=0$`, 'Isi y = 0.'], [r`$x=3$ atau $x=-2$`, 'Dua titik potong.']],
+    verify: { k: 'roots', f: 'x^2-x-6', expect: [-2, 3] },
+  },
+  {
+    id: 'graf-2', topic: 'conic', level: 1, cat: 'A', fmt: 'mc',
+    obj: 'Menguji simetri grafik terhadap sumbu-y.',
+    q: r`Grafik $y=x^4-2x^2$ simetris terhadap…`,
+    choices: [r`sumbu-$y$`, r`sumbu-$x$`, 'titik asal', 'tidak simetris'], ans: 0,
+    wrong: [[1, 'Simetri sumbu-x berarti mengganti y dengan −y tidak mengubah persamaan; di sini yang tidak berubah adalah penggantian x dengan −x.'], [2, '(−x)⁴ − 2(−x)² = x⁴ − 2x², jadi f(−x) = f(x), bukan −f(x).']],
+    hints: ['Ganti x dengan −x.', 'Pangkat genap tidak berubah tandanya.', 'f(−x) = f(x).'],
+    sol: [[r`$(-x)^4-2(-x)^2=x^4-2x^2$`, 'Persamaan tidak berubah ⇒ simetris terhadap sumbu-y.']],
+  },
+  {
+    id: 'graf-3', topic: 'conic', level: 2, cat: 'E', fmt: 'mc',
+    obj: 'Menguji simetri grafik persamaan yang bukan fungsi.',
+    q: r`Grafik $x=y^2-4$ simetris terhadap…`,
+    choices: [r`sumbu-$x$`, r`sumbu-$y$`, 'titik asal', r`garis $y=x$`], ans: 0,
+    wrong: [[1, 'Ganti x dengan −x: −x = y² − 4, persamaan berubah. Coba ganti y dengan −y.']],
+    hints: ['Grafik ini adalah parabola terbuka ke kanan.', 'Ganti y dengan −y.', '(−y)² = y².'],
+    sol: [[r`$x=(-y)^2-4=y^2-4$`, 'Tidak berubah ⇒ simetris terhadap sumbu-x.']],
+  },
+  {
+    id: 'graf-4', topic: 'conic', level: 2, cat: 'D', fmt: 'mc',
+    obj: 'Mencari titik potong dua grafik.',
+    q: r`Titik potong grafik $y=x^2$ dan $y=2x+3$ adalah…`,
+    choices: [r`$(-1,1)$ dan $(3,9)$`, r`$(1,1)$ dan $(-3,9)$`, r`$(-1,1)$ saja`, r`$(3,9)$ saja`], ans: 0,
+    wrong: [[1, 'Periksa: x² − 2x − 3 = (x − 3)(x + 1), jadi x = 3 dan x = −1.'], [2, 'Persamaan kuadrat ini punya dua akar.']],
+    hints: ['Samakan kedua y.', 'x² − 2x − 3 = 0.', 'Substitusi x ke y = x².'],
+    sol: [[r`$x^2=2x+3 \Rightarrow (x-3)(x+1)=0$`, 'Samakan.'], [r`$(-1,1)$, $(3,9)$`, 'Hitung y.']],
+    verify: { k: 'roots', f: 'x^2-2x-3', expect: [-1, 3] },
+  },
+];

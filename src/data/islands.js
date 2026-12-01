@@ -11,7 +11,7 @@ export const ISLANDS = [
     prereq: [], topics: ['real', 'abs', 'line', 'conic'],
     miniboss: 'Kepiting Pertidaksamaan', boss: 'Penjaga Mercusuar',
     reward: { accessory: 'scarf', title: 'Awak Pelabuhan', treasure: 'Kompas Kuningan' },
-    rps: 'Bab 1 · Sistem Bilangan Real (1.1–1.5)',
+    rps: 'Minggu 1–2 · Bab 1 Sistem Bilangan Real (1.1–1.5)',
   },
   {
     id: 'fungsi', no: 2, name: 'Selat Fungsi', short: 'Fungsi',
@@ -22,7 +22,7 @@ export const ISLANDS = [
     prereq: ['fondasi'], topics: ['func', 'inverse', 'explog', 'trig'],
     miniboss: 'Ular Komposisi', boss: 'Penjaga Menara Gelombang',
     reward: { accessory: 'earring', title: 'Navigator Fungsi', treasure: 'Teropong Perak' },
-    rps: 'Bab 2 · Fungsi (2.1–2.4) + eksponensial, logaritma, trigonometri',
+    rps: 'Minggu 3, 5–6 · Bab 2 Fungsi (2.1–2.4) + eksponensial, logaritma, trigonometri',
   },
   {
     id: 'limit', no: 3, name: 'Pulau Kabut Limit', short: 'Limit',
@@ -33,7 +33,7 @@ export const ISLANDS = [
     prereq: ['fungsi'], topics: ['limconcept', 'limcalc', 'liminf', 'cont'],
     miniboss: 'Hantu 0/0', boss: 'Penguasa Kabut',
     reward: { accessory: 'lantern', title: 'Penembus Kabut', treasure: 'Lentera Epsilon' },
-    rps: 'Bab 3 · Limit dan Kekontinuan (3.1–3.4)',
+    rps: 'Minggu 6–7 · Bab 3 Limit (3.1, 3.2, 3.4; 3.3 sebagai pengayaan)',
   },
   {
     id: 'turunan', no: 4, name: 'Kerajaan Turunan', short: 'Turunan',
@@ -44,7 +44,7 @@ export const ISLANDS = [
     prereq: ['limit'], topics: ['tangent', 'rules', 'chain', 'implicit'],
     miniboss: 'Ksatria Hasil Kali', boss: 'Kraken Rantai',
     reward: { accessory: 'feather', title: 'Ksatria Turunan', treasure: 'Pedang Garis Singgung' },
-    rps: 'Bab 4 · Turunan (4.1–4.4)',
+    rps: 'Minggu 9 · Bab 4 Turunan (4.2–4.4; 4.1 sebagai pengantar)',
   },
   {
     id: 'ekstrem', no: 5, name: 'Gunung Ekstrem', short: 'Ekstrem',
@@ -55,7 +55,7 @@ export const ISLANDS = [
     prereq: ['turunan'], topics: ['mono', 'extrema', 'optim'],
     miniboss: 'Golem Titik Kritis', boss: 'Naga Optimisasi',
     reward: { accessory: 'monocle', title: 'Pendaki Puncak', treasure: 'Peta Kontur' },
-    rps: 'Bab 5 · Aplikasi Turunan (5.2, 5.3, 5.5)',
+    rps: 'Minggu 10 · Bab 5 Aplikasi Turunan (5.2, 5.3, 5.5)',
   },
   {
     id: 'integral', no: 6, name: 'Teluk Integral', short: 'Integral',
@@ -66,7 +66,7 @@ export const ISLANDS = [
     prereq: ['turunan'], topics: ['antider', 'subst', 'riemann', 'ftc'],
     miniboss: 'Pari Riemann', boss: 'Leviathan Fundamental',
     reward: { accessory: 'medal', title: 'Penguasa Teluk', treasure: 'Cawan Akumulasi' },
-    rps: 'Bab 6 · Integral (6.1–6.6)',
+    rps: 'Minggu 11 & 13 · Bab 6 Integral (6.1–6.6)',
   },
   {
     id: 'putar', no: 7, name: 'Kepulauan Berputar', short: 'Benda Putar',
@@ -77,18 +77,18 @@ export const ISLANDS = [
     prereq: ['integral'], topics: ['between', 'disk', 'arc', 'surface'],
     miniboss: 'Pusaran Cakram', boss: 'Titan Benda Putar',
     reward: { accessory: 'coat', title: 'Arsitek Pusaran', treasure: 'Roda Kemudi Emas' },
-    rps: 'Materi tambahan Pekan 14',
+    rps: 'Minggu 14 · Materi tambahan',
   },
   {
     id: 'matriks', no: 8, name: 'Brankas Matriks', short: 'Matriks',
-    theme: 'Benteng batu berisi pintu-pintu kisi (opsional)',
+    theme: 'Benteng batu berisi pintu-pintu kisi',
     color: '#7d8597', accent: '#c5cad6', pos: [33, 84],
-    objective: 'Operasi matriks, OBE dan invers, sistem persamaan linier, determinan (pulau opsional).',
-    story: 'Brankas tersembunyi ini tidak wajib, tetapi kuncinya berbentuk kisi angka. Penjelajah yang teliti bisa membukanya untuk persiapan bagian matriks.',
-    prereq: ['fondasi'], topics: ['matop', 'obe', 'spl', 'det'], optional: true,
+    objective: 'Operasi matriks, OBE dan invers, sistem persamaan linier, dan determinan (Minggu 15, masuk cakupan EAS).',
+    story: 'Brankas terakhir sebelum EAS. Kuncinya berbentuk kisi angka: buka dengan operasi baris, determinan, dan invers.',
+    prereq: ['fondasi'], topics: ['matop', 'obe', 'spl', 'det'],
     miniboss: 'Gembok Baris', boss: 'Penjaga Determinan',
     reward: { accessory: 'crown', title: 'Pembobol Brankas', treasure: 'Kunci Kisi' },
-    rps: 'Lampiran B · Matriks (B.1–B.4)',
+    rps: 'Minggu 15 · Lampiran B Matriks (B.1–B.4), masuk EAS',
   },
 ];
 

@@ -1,6 +1,8 @@
 // Mesin progres: penguasaan topik, ulangan berjarak, XP, level, pencapaian, runtun, misi harian.
 // Semua fungsi murni terhadap objek state (mudah diuji).
 import { dayKey, dayDiff, DAY_MS } from './store.js';
+import { familyOf, MISC } from '../data/misconceptions.js';
+import { logEvent } from './telemetry.js';
 
 export const MASTERY = ['Belum dijelajahi', 'Mengenal', 'Cakap', 'Menguasai'];
 export const REVIEW_GAPS = [1, 3, 7]; // hari: +1, +3, +7 (disesuaikan dengan horizon 14 hari)
@@ -131,6 +133,12 @@ export function recordAttempt(state, att, now = Date.now()) {
     events.push({ type: 'mastery', topic: att.topic, level: ts.level });
   } else if (ts.level < before) events.push({ type: 'mastery-down', topic: att.topic, level: ts.level });
 
+  logEvent(state, 'attempt', { qid: att.qid, topic: att.topic, fmt: att.fmt, lvl: att.level, mode: att.mode || 'practice', ok: !!att.ok, hint: !!att.hint,
+    ...(att.total ? { score: att.score, total: att.total } : {}), ...(att.tags?.length ? { tags: att.tags } : {}), ...(att.reviewTag ? { review: att.reviewTag } : {}), ...(att.variant ? { variant: true } : {}) }, now);
+  // Miskonsepsi: catat keluarga kesalahan; review berjarak per miskonsepsi.
+  if (att.tags?.length) noteMisconceptions(state, att.tags, att.topic, now);
+  if (att.reviewTag) reviewMisconception(state, att.reviewTag, firstOk, now, events);
+
   // Jurnal kesalahan
   if (!att.ok || att.hint) {
     if (!att.ok && att.mode !== 'exam') addMistake(state, att, now);
@@ -249,9 +257,61 @@ export function logLesson(state, topic, stage, now = Date.now()) {
   if (L.done[stage]) return [];
   L.done[stage] = now;
   todayLog(state, now).lessons += 1;
+  logEvent(state, 'lesson', { topic, stage }, now);
   return grantXp(state, `lesson:${topic}:${stage}`, 5, 'Tahap belajar selesai');
 }
 
 export function addStudyTime(state, ms, now = Date.now()) { todayLog(state, now).ms += ms; }
 
 export { dayKey, dayDiff };
+
+// ---------------- Pelacakan miskonsepsi ----------------
+// Setiap keluarga miskonsepsi punya jadwal review sendiri (+1, +3, +7 hari). Tiga review berturut-turut
+// yang benar tanpa petunjuk menandainya teratasi; kesalahan baru membukanya lagi dari awal.
+export const MISC_GAPS = REVIEW_GAPS;
+export function noteMisconceptions(state, tags, topic, now = Date.now()) {
+  state.misc = state.misc || {};
+  const fams = [...new Set(tags.map(familyOf).filter(Boolean))];
+  for (const f of fams) {
+    const m = state.misc[f] || (state.misc[f] = { n: 0, first: now, last: now, stage: 0, nextReview: now + DAY_MS, resolved: null, topics: [] });
+    m.n += 1;
+    m.last = now;
+    m.stage = 0;
+    m.resolved = null;
+    m.nextReview = now + DAY_MS;
+    if (topic && !m.topics.includes(topic)) m.topics.push(topic);
+  }
+  return fams;
+}
+export function reviewMisconception(state, fam, ok, now = Date.now(), events = []) {
+  const m = state.misc?.[fam];
+  if (!m || m.resolved || m.nextReview == null || m.nextReview > now) return m || null; // hanya saat jatuh tempo: jarak tetap terjaga
+  if (ok) {
+    m.stage += 1;
+    if (m.stage >= MISC_GAPS.length) {
+      if (!m.resolved) {
+        m.resolved = now;
+        award(state, `misc:${fam}:${m.first}`, 20, `Miskonsepsi teratasi: ${MISC[fam]?.name || fam}`, events);
+        events.push({ type: 'misc-resolved', fam });
+      }
+      m.nextReview = null;
+    } else m.nextReview = now + MISC_GAPS[m.stage] * DAY_MS;
+  } else {
+    m.stage = 0;
+    m.nextReview = now + DAY_MS;
+  }
+  return m;
+}
+export function misconceptionTopics(state, fam) {
+  const m = state.misc?.[fam];
+  const t = MISC[fam]?.topics;
+  return [...new Set([...(t || []), ...(m?.topics || [])])];
+}
+export function dueMisconceptions(state, now = Date.now()) {
+  return Object.entries(state.misc || {}).filter(([, m]) => !m.resolved && m.nextReview != null && m.nextReview <= now).map(([f]) => f);
+}
+export function misconceptionList(state) {
+  return Object.entries(state.misc || {}).map(([fam, m]) => ({ fam, ...m, info: MISC[fam] || { name: fam, fix: '' } }))
+    .sort((a, b) => (a.resolved ? 1 : 0) - (b.resolved ? 1 : 0) || b.n - a.n || b.last - a.last);
+}
+

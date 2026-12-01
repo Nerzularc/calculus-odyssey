@@ -5,7 +5,7 @@ const r = String.raw;
 export const TOPICS_A = [
   // ===================== PULAU 1: FONDASI =====================
   {
-    id: 'real', island: 'fondasi', name: 'Bilangan Real & Pertidaksamaan', rps: '1.1', prereq: [], lab: 'transform',
+    id: 'real', week: 1, island: 'fondasi', name: 'Bilangan Real & Pertidaksamaan', rps: '1.1', prereq: [], lab: 'transform',
     objective: 'Menyelesaikan pertidaksamaan linear, kuadrat, dan rasional dengan uji tanda.',
     lesson: {
       discover: {
@@ -40,7 +40,7 @@ export const TOPICS_A = [
     },
   },
   {
-    id: 'abs', island: 'fondasi', name: 'Nilai Mutlak', rps: '1.2', prereq: ['real'], lab: 'transform',
+    id: 'abs', week: 1, island: 'fondasi', name: 'Nilai Mutlak', rps: '1.2', prereq: ['real'], lab: 'transform',
     objective: 'Menyelesaikan persamaan dan pertidaksamaan nilai mutlak dengan makna jarak.',
     lesson: {
       discover: {
@@ -72,7 +72,7 @@ export const TOPICS_A = [
     },
   },
   {
-    id: 'line', island: 'fondasi', name: 'Garis & Jarak', rps: '1.4', prereq: ['real'], lab: 'transform',
+    id: 'line', week: 2, island: 'fondasi', name: 'Garis & Jarak', rps: '1.4', prereq: ['real'], lab: 'transform',
     objective: 'Menghitung gradien, persamaan garis (sejajar/tegak lurus), dan jarak.',
     lesson: {
       discover: {
@@ -104,7 +104,7 @@ export const TOPICS_A = [
     },
   },
   {
-    id: 'conic', island: 'fondasi', name: 'Grafik, Lingkaran & Parabola', rps: '1.3, 1.5', prereq: ['line'], lab: 'transform',
+    id: 'conic', week: 2, island: 'fondasi', name: 'Grafik, Lingkaran & Parabola', rps: '1.3, 1.5', prereq: ['line'], lab: 'transform',
     objective: 'Membaca pusat/jari-jari lingkaran dan puncak parabola dengan melengkapkan kuadrat.',
     lesson: {
       discover: {
@@ -135,7 +135,7 @@ export const TOPICS_A = [
   },
   // ===================== PULAU 2: FUNGSI =====================
   {
-    id: 'func', island: 'fungsi', name: 'Fungsi, Domain & Komposisi', rps: '2.1–2.3', prereq: ['real'], lab: 'transform',
+    id: 'func', week: 3, island: 'fungsi', name: 'Fungsi, Domain & Komposisi', rps: '2.1–2.3', prereq: ['real'], lab: 'transform',
     objective: 'Menentukan domain, menghitung nilai fungsi, dan membentuk komposisi f∘g.',
     lesson: {
       discover: {
@@ -166,7 +166,7 @@ export const TOPICS_A = [
     },
   },
   {
-    id: 'inverse', island: 'fungsi', name: 'Fungsi Invers', rps: '2.4', prereq: ['func'], lab: 'transform',
+    id: 'inverse', week: 5, island: 'fungsi', name: 'Fungsi Invers', rps: '2.4', prereq: ['func'], lab: 'transform',
     objective: 'Menentukan syarat invers (satu-satu) dan mencari rumus f⁻¹.',
     lesson: {
       discover: {
@@ -197,7 +197,7 @@ export const TOPICS_A = [
     },
   },
   {
-    id: 'explog', island: 'fungsi', name: 'Eksponensial & Logaritma', rps: 'RPS', prereq: ['inverse'], lab: 'transform',
+    id: 'explog', week: 5, island: 'fungsi', name: 'Eksponensial & Logaritma', rps: 'RPS', prereq: ['inverse'], lab: 'transform',
     objective: 'Menggunakan sifat eksponen dan logaritma untuk menyelesaikan persamaan (tanpa turunan/integral).',
     lesson: {
       discover: {
@@ -228,7 +228,7 @@ export const TOPICS_A = [
     },
   },
   {
-    id: 'trig', island: 'fungsi', name: 'Trigonometri', rps: 'RPS', prereq: ['func'], lab: 'unitcircle',
+    id: 'trig', week: 6, island: 'fungsi', name: 'Trigonometri', rps: 'RPS', prereq: ['func'], lab: 'unitcircle',
     objective: 'Menggunakan radian, nilai sudut istimewa, identitas, dan menyelesaikan persamaan trigonometri.',
     lesson: {
       discover: {
@@ -260,7 +260,7 @@ export const TOPICS_A = [
   },
   // ===================== PULAU 3: LIMIT =====================
   {
-    id: 'limconcept', island: 'limit', name: 'Makna & Notasi Limit', rps: '3.1', prereq: ['func'], lab: 'limit',
+    id: 'limconcept', week: 6, island: 'limit', name: 'Makna & Notasi Limit', rps: '3.1', prereq: ['func'], lab: 'limit',
     objective: 'Membaca notasi limit kiri/kanan dan menentukan apakah limit ada.',
     lesson: {
       discover: {
@@ -290,7 +290,7 @@ export const TOPICS_A = [
     },
   },
   {
-    id: 'limcalc', island: 'limit', name: 'Menghitung Limit', rps: '3.2', prereq: ['limconcept'], lab: 'limit',
+    id: 'limcalc', week: 7, island: 'limit', name: 'Menghitung Limit', rps: '3.2', prereq: ['limconcept'], lab: 'limit',
     objective: 'Menghitung limit bentuk 0/0 dengan faktorisasi, perkalian sekawan, dan limit trigonometri.',
     lesson: {
       discover: {
@@ -322,7 +322,7 @@ export const TOPICS_A = [
     },
   },
   {
-    id: 'liminf', island: 'limit', name: 'Limit di Tak Hingga', rps: '3.3', prereq: ['limcalc'], lab: 'limit',
+    id: 'liminf', week: null, enrichment: true, island: 'limit', name: 'Limit di Tak Hingga', rps: '3.3 (pengayaan)', prereq: ['limcalc'], lab: 'limit',
     objective: 'Menghitung limit x → ∞ dan membaca asimtot datar/tegak.',
     lesson: {
       discover: {
@@ -353,7 +353,7 @@ export const TOPICS_A = [
     },
   },
   {
-    id: 'cont', island: 'limit', name: 'Kekontinuan', rps: '3.4', prereq: ['limcalc'], lab: 'continuity',
+    id: 'cont', week: 7, island: 'limit', name: 'Kekontinuan', rps: '3.4', prereq: ['limcalc'], lab: 'continuity',
     objective: 'Memeriksa tiga syarat kontinu, mengklasifikasi diskontinuitas, dan mencari parameter agar kontinu.',
     lesson: {
       discover: {
@@ -384,7 +384,7 @@ export const TOPICS_A = [
   },
   // ===================== PULAU 4: TURUNAN =====================
   {
-    id: 'tangent', island: 'turunan', name: 'Garis Singgung & Laju Perubahan', rps: '4.1–4.2', prereq: ['limcalc', 'line'], lab: 'derivative',
+    id: 'tangent', week: 9, island: 'turunan', name: 'Garis Singgung & Laju Perubahan', rps: '4.1–4.2', prereq: ['limcalc', 'line'], lab: 'derivative',
     objective: 'Memaknai turunan sebagai limit gradien garis potong dan sebagai laju sesaat.',
     lesson: {
       discover: {
@@ -417,7 +417,7 @@ export const TOPICS_A = [
     },
   },
   {
-    id: 'rules', island: 'turunan', name: 'Aturan Diferensiasi', rps: '4.3', prereq: ['tangent'], lab: 'derivative',
+    id: 'rules', week: 9, island: 'turunan', name: 'Aturan Diferensiasi', rps: '4.3', prereq: ['tangent'], lab: 'derivative',
     objective: 'Menggunakan aturan pangkat, jumlah, hasil kali, hasil bagi, dan turunan trigonometri.',
     lesson: {
       discover: {
@@ -450,7 +450,7 @@ export const TOPICS_A = [
     },
   },
   {
-    id: 'chain', island: 'turunan', name: 'Aturan Rantai', rps: '4.4', prereq: ['rules', 'func'], lab: 'derivative',
+    id: 'chain', week: 9, island: 'turunan', name: 'Aturan Rantai', rps: '4.4', prereq: ['rules', 'func'], lab: 'derivative',
     objective: 'Menurunkan fungsi komposisi dengan aturan rantai, termasuk rantai berlapis.',
     lesson: {
       discover: {
@@ -485,7 +485,7 @@ export const TOPICS_A = [
     },
   },
   {
-    id: 'implicit', island: 'turunan', name: 'Diferensiasi Implisit', rps: '4.4', prereq: ['chain'], lab: 'derivative',
+    id: 'implicit', week: 9, island: 'turunan', name: 'Diferensiasi Implisit', rps: '4.4', prereq: ['chain'], lab: 'derivative',
     objective: 'Menurunkan persamaan F(x, y) = 0 terhadap x dan mencari dy/dx serta garis singgung.',
     lesson: {
       discover: {
