@@ -5,6 +5,7 @@ import { pickQuestion, modeTopics, islandUnlocked, remedialPlan } from '../engin
 import { campaignDay, DAYS } from '../engine/campaign.js';
 import { dueTopics, MASTERY, dueMisconceptions } from '../engine/progress.js';
 import { MISC } from '../data/misconceptions.js';
+import { prereqSuggestion } from '../engine/deepen.js';
 import { practiceQuestion } from '../ui/practice.js';
 import { miuEl } from '../ui/art.js';
 import { esc, masteryDots, pct } from '../ui/dom.js';
@@ -68,6 +69,7 @@ function session(root, app, mode, q) {
   }
   const title = mode === 'topic' ? TOPIC[q.topic].name : mode === 'island' ? ISLAND[q.island].name : mode === 'misc' ? (MISC[q.tag]?.name || MODES[mode].name) : MODES[mode].name;
   const results = [];
+  const recent = [], offered = new Set();
   const scores = [];
   const used = new Set();
   let lastTopic = null;
@@ -100,7 +102,16 @@ function session(root, app, mode, q) {
     lastTopic = qq.topic;
     practiceQuestion(host, qq, {
       app, progress: `${results.length + 1}/${N}`, extra: mode === 'misc' ? { reviewTag: q.tag } : null,
-      onResult: (r) => { results.push(r.total ? r.score / r.total >= 0.7 && !r.hint : r.ok && !r.hint); if (r.total) scores.push([r.score, r.total]); bar(); },
+      onResult: (r, qq) => {
+        results.push(r.total ? r.score / r.total >= 0.7 && !r.hint : r.ok && !r.hint); if (r.total) scores.push([r.score, r.total]); bar();
+        // Dua kesalahan berturut-turut di topik yang sama: tawarkan cek prasyarat.
+        recent.push({ topic: qq.topic, ok: r.total ? r.score / r.total >= 0.7 : r.ok });
+        const pre = mode !== 'prereq' && !offered.has(qq.topic) ? prereqSuggestion(recent, qq.topic) : null;
+        if (pre) {
+          offered.add(qq.topic);
+          host.querySelector('.calnote')?.insertAdjacentHTML('beforeend', `<div class="notice small" style="margin-top:8px">🧱 Dua kali meleset di <b>${esc(TOPIC[qq.topic].name)}</b>. Sering kali sumbernya ada di materi dasar. Cek cepat prasyaratnya: ${pre.map((t) => `<a class="btn sm" href="#/arena?mode=topic&topic=${t}">${esc(TOPIC[t].name)}</a>`).join(' ')} <a class="btn sm" href="#/learn/${qq.topic}">📘 Ulang materi</a></div>`);
+        }
+      },
       onNext: next,
     });
     if (mode === 'mixed') host.querySelector('.qhead .chip.teal')?.replaceWith(Object.assign(document.createElement('span'), { className: 'chip teal', textContent: 'Topik: tebak sendiri metodenya 🔀' }));

@@ -9,6 +9,8 @@ import { miniPlot, Plot } from './plot.js';
 import { mulberry32, shuffle, hashStr, deriv, fmt } from '../math/numeric.js';
 import { modal } from './dom.js';
 import { keyboardActive, insertAtCursor } from './mathkeys.js';
+import { ESTIMATE_BUCKETS, bucketOf, CONF_LEVELS } from '../engine/deepen.js';
+import { WHATIF } from '../data/whatif.js';
 
 const KEYS = ['^', 'sqrt(', 'pi', '/', '(', ')', 'sin(', 'cos(', 'tan(', 'ln(', 'log_2(', '|'];
 
@@ -16,7 +18,7 @@ function choiceOrder(q, n) {
   return shuffle(mulberry32(hashStr(String(q.id))), [...Array(n).keys()]);
 }
 
-function inputHTML(q, key, value) {
+export function inputHTML(q, key, value) {
   const v = value ?? '';
   switch (q.fmt) {
     case 'mc': case 'tf': {
@@ -74,7 +76,7 @@ function drawSlider(el, q, key) {
   el.querySelector(`[data-out="${key}"]`).textContent = fmt(x, 2);
 }
 
-function readResponse(el, q, key) {
+export function readResponse(el, q, key) {
   switch (q.fmt) {
     case 'mc': case 'tf': case 'graph': {
       const s = el.querySelector(`.choice.sel[data-key="${key}"]`);
@@ -131,7 +133,7 @@ export function mountQuestion(host, q, opts = {}) {
   const el = document.createElement('div');
   host.append(el);
   const mode = opts.mode || 'practice';
-  const S = { attempts: 0, hints: 0, solved: false, first: false, wrongCount: 0, lastDiag: null };
+  const S = { attempts: 0, hints: 0, solved: false, first: false, wrongCount: 0, lastDiag: null, conf: null, est: null };
   const acc = opts.acc || [];
   const topic = TOPIC[q.topic];
   const exam = mode === 'exam';
@@ -153,6 +155,8 @@ export function mountQuestion(host, q, opts = {}) {
       <p class="src-tag" style="margin:4px 0 0">Soal ditulis baru untuk aplikasi ini; cakupan mengikuti RPS ITS (${esc(topic?.rps || '')}).</p></details>`}
     <div class="qstatement">${rich(q.q)}</div>
     <div class="qinput">${inputHTML(q, 'r', opts.value)}</div>
+    ${!exam && opts.estimate && q.fmt === 'num' && !challenge ? `<div class="meta-row est-row"><span class="small"><b>🧮 Perkiraan dulu:</b> jawabannya kira-kira…</span><div class="chips">${ESTIMATE_BUCKETS.map((b, i) => `<button type="button" class="chip-btn" data-est="${i}">${b.label}</button>`).join('')}</div></div>` : ''}
+    ${!exam && opts.confidence && !stepwise ? `<div class="meta-row conf-row"><span class="small"><b>Seberapa yakin?</b></span><div class="chips">${CONF_LEVELS.map((c) => `<button type="button" class="chip-btn" data-conf="${c.id}">${c.icon} ${c.label}</button>`).join('')}</div></div>` : ''}
     ${exam ? '' : `<div class="qactions">
       ${stepwise ? '' : '<button class="btn teal" data-act="check">✔ Periksa</button>'}
       ${challenge ? '' : `<button class="btn" data-act="hint">💡 Petunjuk <span data-hc>0</span>/3</button>`}
@@ -160,7 +164,7 @@ export function mountQuestion(host, q, opts = {}) {
       ${hasGen && !challenge ? `<button class="btn" data-act="new">🎲 Angka baru</button>` : ''}
       <button class="btn primary" data-act="next" hidden>${opts.nextLabel || 'Lanjut ➜'}</button>
     </div>
-    <div class="hints"></div><div class="fb"></div><div class="sol"></div>`}
+    <div class="hints"></div><div class="fb"></div><div class="calnote"></div><div class="whatif"></div><div class="sol"></div>`}
   </div>`;
 
   const $q = (s) => el.querySelector(s);
@@ -219,7 +223,44 @@ export function mountQuestion(host, q, opts = {}) {
   function feedback(kind, mood, html) {
     $q('.fb').innerHTML = `<div class="feedback ${kind}"><div class="mentor">${miuEl(mood, acc)}<div class="speech"><b>Kapiten Miu</b><div>${html}</div></div></div></div>`;
   }
-  function lock() { el.querySelectorAll('.qinput input, .qinput button').forEach((b) => (b.disabled = true)); }
+  function lock() { el.querySelectorAll('.qinput input, .qinput button, .meta-row button').forEach((b) => (b.disabled = true)); }
+  el.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-conf], [data-est]');
+    if (!c || S.first) return;
+    const row = c.closest('.meta-row');
+    row.querySelectorAll('.chip-btn').forEach((b) => b.classList.toggle('on', b === c));
+    if (c.dataset.conf) S.conf = c.dataset.conf; else S.est = Number(c.dataset.est);
+  });
+  /** Catatan kalibrasi setelah percobaan pertama: keyakinan dan perkiraan dibandingkan hasil. */
+  function calibrationNote(ok) {
+    const out = [];
+    if (S.conf === 'sure' && !ok) out.push('⚠️ <b>Yakin tapi keliru.</b> Ini jenis kesalahan paling berbahaya di ujian, jadi topik ini dijadwalkan review lebih awal.');
+    else if (S.conf === 'guess' && ok) out.push('🎯 Benar walau menebak: tandanya konsep ini belum mantap. Coba satu soal serupa lagi.');
+    if (S.est != null) {
+      const actual = bucketOf(q);
+      if (actual != null) out.push(actual === S.est ? `🧮 Perkiraanmu tepat (${ESTIMATE_BUCKETS[actual].label}).` : `🧮 Perkiraanmu ${ESTIMATE_BUCKETS[S.est].label}, jawaban sebenarnya di ${ESTIMATE_BUCKETS[actual].label}. ${ok ? 'Hitunganmu benar, tapi intuisi besarnya perlu dilatih.' : 'Cek apakah hasil hitunganmu masuk akal dengan perkiraan ini.'}`);
+    }
+    if (out.length) $q('.calnote').innerHTML = `<div class="notice small" style="margin-top:8px">${out.join('<br>')}</div>`;
+  }
+  /** Pertanyaan lanjutan "Bagaimana jika?" setelah soal selesai. */
+  function showWhatIf() {
+    const W = opts.whatif === false ? null : WHATIF[q.baseId || q.id];
+    const box = $q('.whatif');
+    if (!W || !box) return;
+    const order = shuffle(mulberry32(hashStr(String(q.seed ?? q.id)) + 7), W.choices.map((_, i) => i));
+    box.innerHTML = `<div class="card whatif-card"><div class="small muted">🤔 Bagaimana jika?</div><div style="margin:4px 0 8px">${rich(W.q)}</div>
+      <div class="stack">${order.map((i, k) => `<button type="button" class="choice" data-wi="${i}"><span class="k">${'ABCD'[k]}</span><span>${rich(W.choices[i])}</span></button>`).join('')}</div><div class="wi-fb"></div></div>`;
+    box.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-wi]');
+      if (!b || box.dataset.done) return;
+      box.dataset.done = '1';
+      const i = Number(b.dataset.wi), ok = i === W.ans;
+      box.querySelectorAll('[data-wi]').forEach((x) => { x.disabled = true; if (Number(x.dataset.wi) === W.ans) x.classList.add('right'); });
+      if (!ok) b.classList.add('wrong');
+      box.querySelector('.wi-fb').innerHTML = `<div class="feedback ${ok ? 'ok' : 'no'}" style="padding:8px 12px;margin-top:8px">${ok ? '✔ Tepat.' : '✘ Belum.'} ${rich(W.why)}</div>`;
+      opts.onWhatIf?.({ ok, id: q.baseId || q.id });
+    });
+  }
   function markParts(g) {
     if (!g.parts) return;
     g.parts.forEach((p, i) => { const w = el.querySelector(`[data-partwrap="${i}"]`); w?.classList.toggle('ok', p.correct); w?.classList.toggle('no', !p.correct); });
@@ -230,6 +271,7 @@ export function mountQuestion(host, q, opts = {}) {
   // Percobaan pertama tiap langkah menentukan poin (seperti ujian); boleh mencoba lagi untuk belajar,
   // atau membuka kunci langkah agar bisa lanjut tanpa poin (seperti "error carried forward" yang dimaafkan).
   const SW = { cur: 0, first: [], revealed: [], done: [], tags: [], diag: null };
+  const REVEALED = stepwise ? Math.max(0, Math.min((opts.revealed | 0), q.parts.length - 1)) : 0;
   function stepWrap(i) { return el.querySelector(`[data-partwrap="${i}"]`); }
   function stepLock(i, locked) { stepWrap(i)?.querySelectorAll('input, button').forEach((b) => { if (!b.dataset.stepact) b.disabled = locked; }); stepWrap(i)?.classList.toggle('locked', locked); }
   function stepControls(i) {
@@ -278,7 +320,7 @@ export function mountQuestion(host, q, opts = {}) {
     stepAdvance(i);
   }
   function stepScore() {
-    const rows = q.parts.map((p, i) => ({ p, earned: SW.first[i] ? p.pts ?? 1 : 0 }));
+    const rows = q.parts.map((p, i) => ({ p, earned: SW.first[i] ? p.pts ?? 1 : 0, worked: i < REVEALED })).filter((r) => !r.worked);
     return { rows, score: rows.reduce((a, r) => a + r.earned, 0), total: rows.reduce((a, r) => a + (r.p.pts ?? 1), 0) };
   }
   function rubricTable({ rows, score, total }) {
@@ -300,13 +342,24 @@ export function mountQuestion(host, q, opts = {}) {
     feedback(full ? 'ok' : pct >= 60 ? 'info' : 'no', full ? 'celebrate' : pct >= 60 ? 'happy' : 'encourage', `<b>Nilai uraian: ${sc.score}/${sc.total} (${pct}%)</b><br>${esc(line)}${rubricTable(sc)}
       ${!full ? `<div class="row" style="margin-top:8px"><button class="btn sm" data-act="explain">🔍 Jelaskan kesalahanku</button>${hasGen ? '<button class="btn sm" data-act="new">🎲 Coba angka baru</button>' : ''}${opts.onRemind ? '<button class="btn sm" data-act="remind">📅 Ulang besok</button>' : ''}</div>` : ''}`);
     showSolution();
+    showWhatIf();
     const nx = $q('[data-act=next]'); if (nx) { nx.hidden = false; nx.focus(); }
     $q('[data-act=solution]')?.setAttribute('disabled', '');
     opts.onDone?.({ ok: full, attempts: S.attempts, hints: S.hints, firstOk: full && S.hints === 0, score: sc.score, total: sc.total });
   }
   if (stepwise) {
-    q.parts.forEach((_, i) => stepLock(i, i !== 0));
-    stepControls(0);
+    // Contoh memudar: langkah awal ditampilkan sebagai contoh yang sudah dikerjakan (tanpa poin).
+    q.parts.forEach((_, i) => stepLock(i, i !== REVEALED));
+    for (let i = 0; i < REVEALED; i++) {
+      SW.done[i] = true;
+      const w = stepWrap(i);
+      w.classList.add('worked');
+      w.querySelectorAll('input, button').forEach((x) => (x.disabled = true));
+      w.querySelector('.chip.pts')?.remove();
+      stepFb(i, 'info', `📘 Contoh: ${rich(answerText(q.parts[i]))}`);
+    }
+    SW.cur = REVEALED;
+    stepControls(REVEALED);
     el.addEventListener('click', (e) => {
       const b = e.target.closest('[data-stepact]');
       if (!b) return;
@@ -325,7 +378,11 @@ export function mountQuestion(host, q, opts = {}) {
       if (!S.first) {
         S.first = true;
         const tags = (g.parts ? g.parts.filter((p) => !p.correct).map((p) => p.tag) : [g.tag]).filter(Boolean);
-        opts.onFirst?.({ ok: g.correct, hint: S.hints > 0, given: responseText(q, resp), diag: g.msg || null, resp, tags: [...new Set(tags)] });
+        const estOk = S.est != null && bucketOf(q) != null ? S.est === bucketOf(q) : null;
+        // Catatan kalibrasi dulu, baru onFirst: halaman (mis. Arena) boleh menambahkan catatan lain
+        // ke .calnote, dan urutan ini mencegah catatan itu tertimpa.
+        calibrationNote(g.correct);
+        opts.onFirst?.({ ok: g.correct, hint: S.hints > 0, given: responseText(q, resp), diag: g.msg || null, resp, tags: [...new Set(tags)], conf: S.conf, estOk });
       }
       markParts(g);
       if (['mc', 'graph', 'tf'].includes(q.fmt)) {
@@ -337,7 +394,7 @@ export function mountQuestion(host, q, opts = {}) {
         lock();
         const line = S.wrongCount ? pickLine(MIU.correctAfterWrong, S.attempts) : S.hints === 0 ? pickLine(MIU.correctNoHint, S.attempts + q.id.length) : pickLine(MIU.correct, q.id.length);
         feedback('ok', S.hints === 0 && !S.wrongCount ? 'celebrate' : 'happy', `${esc(line)}${g.info ? `<br><b>Catatan:</b> ${esc(g.info)}` : ''}${S.hints && !challenge ? '<br><span class="small">Karena memakai petunjuk, soal ini belum dihitung sebagai bukti penguasaan. Coba soal serupa tanpa petunjuk!</span>' : ''}`);
-        if (!guided) showSolution();
+        if (!guided) { showSolution(); showWhatIf(); }
         const nx = $q('[data-act=next]'); if (nx) { nx.hidden = false; nx.focus(); }
         $q('[data-act=check]')?.setAttribute('disabled', '');
         opts.onDone?.({ ok: true, attempts: S.attempts, hints: S.hints, firstOk: S.attempts === 1 && S.hints === 0 });

@@ -23,6 +23,8 @@ export function render(root, { app }) {
       <div class="card"><h3>Pengalaman</h3>
         <label class="row" style="margin-bottom:10px"><input type="checkbox" id="freeRoam" ${P.freeRoam ? 'checked' : ''}> <span><b>Mode jelajah bebas</b><br><span class="small muted">Semua pulau terbuka tanpa syarat prasyarat (berguna jika kuliahmu sudah sampai materi tertentu).</span></span></label>
         <label class="ctrl" style="margin-bottom:10px"><span class="small"><b>Papan ketik matematika</b> <span class="muted">(tombol √, π, sin, x² di bawah layar)</span></span><select class="input" id="mathKeyboard"><option value="auto" ${(P.mathKeyboard || 'auto') === 'auto' ? 'selected' : ''}>Otomatis: aktif di layar sentuh</option><option value="on" ${P.mathKeyboard === 'on' ? 'selected' : ''}>Selalu aktif</option><option value="off" ${P.mathKeyboard === 'off' ? 'selected' : ''}>Mati (pakai keyboard biasa)</option></select></label>
+        <label class="row" style="margin-bottom:10px"><input type="checkbox" id="confidence" ${P.confidence !== false ? 'checked' : ''}> <span><b>Tanya tingkat keyakinan</b><br><span class="small muted">Pilihan Yakin / Ragu / Menebak sebelum memeriksa. "Yakin tapi salah" dijadwalkan review lebih awal.</span></span></label>
+        <label class="row" style="margin-bottom:10px"><input type="checkbox" id="estimate" ${P.estimate !== false ? 'checked' : ''}> <span><b>Perkiraan dulu untuk jawaban angka</b><br><span class="small muted">Tebak besar jawaban (negatif, 0–1, 1–10, …) sebelum menghitung, untuk melatih rasa angka.</span></span></label>
         <label class="row"><input type="checkbox" id="reducedMotion" ${P.reducedMotion ? 'checked' : ''}> <span><b>Kurangi animasi</b><br><span class="small muted">Sistem juga otomatis menghormati pengaturan "reduce motion" perangkat.</span></span></label>
         <hr class="soft"><h3>Lemari Kapiten Miu</h3>
         <div class="row" style="align-items:flex-start"><div style="width:120px">${miuEl('happy', s.equipped)}</div>
@@ -40,6 +42,7 @@ export function render(root, { app }) {
   const set = (fn) => { app.store.update(fn); app.refreshTop(); };
   on(root, 'input', 'input[type=range]', (e, t) => { root.querySelector(`#${{ dailyMinutes: 'dm', practiceTarget: 'pt', matrixWeight: 'mw' }[t.id]}-o`).textContent = t.value; set((s) => { s.profile[t.id] = Number(t.value); }); });
   on(root, 'change', '#name, #exam, #examDate', (e, t) => set((s) => { s.profile[t.id] = t.value; }));
+  on(root, 'change', '#confidence, #estimate', (e, t) => set((s) => { s.profile[t.id] = t.checked; }));
   on(root, 'change', '#mathKeyboard', (e, t) => set((s) => { s.profile.mathKeyboard = t.value; }));
   on(root, 'change', '#freeRoam, #reducedMotion', (e, t) => { set((s) => { s.profile[t.id] = t.checked; }); document.documentElement.classList.toggle('reduce-motion', !!app.s.profile.reducedMotion); });
   on(root, 'change', '[data-acc]', (e, t) => { set((s) => { s.equipped = t.checked ? [...new Set([...s.equipped, t.dataset.acc])] : s.equipped.filter((a) => a !== t.dataset.acc); }); draw(); });

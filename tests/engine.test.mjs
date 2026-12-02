@@ -354,13 +354,98 @@ test('crew: ISO week, weekly stats and cooperative goals without ranking', async
   s.log['2026-11-29'] = { att: 5, ok: 5, reviews: 0, ms: 0 }; // minggu lalu
   s.events.push({ t: now, type: 'attempt', fmt: 'uraian' });
   const st = C.weekStats(s, now);
-  assert.deepEqual(st, { week: '2026-W49', solved: 7, reviews: 2, essays: 1, minutes: 30 });
+  assert.deepEqual(st, { week: '2026-W49', solved: 7, reviews: 2, essays: 1, minutes: 30, misc: {} });
   const members = [{ user_id: 'b', display_name: 'Zaki' }, { user_id: 'a', display_name: 'Ayu' }, { user_id: 'c', display_name: 'Bima' }];
-  const rows = [{ user_id: 'a', week: st.week, solved: 40, reviews: 6, essays: 3 }, { user_id: 'b', week: st.week, solved: 3, reviews: 0, essays: 0 }, { user_id: 'c', week: '2026-W48', solved: 99 }];
-  const G = C.crewGoals(members, rows, st.week);
+  const rows = [{ user_id: 'a', week: st.week, solved: 40, reviews: 6, essays: 3 }, { user_id: 'b', week: st.week, solved: 3, reviews: 0, essays: 0 }, { user_id: 'c', week: '2026-W48', solved: 99 }, { user_id: 'gone', week: st.week, solved: 50 }];
+  const sum = C.summarizeWeek(members, rows, st.week);
+  assert.ok(!JSON.stringify(sum).includes('"solved":40'), 'summary carries no per-member scores');
+  assert.equal(sum.totals.solved, 43, 'departed members are not counted');
+  const G = C.crewGoals(members, sum);
   assert.equal(G.goals.find((g) => g.key === 'solved').target, 75, 'target scales with crew size');
   assert.equal(G.goals.find((g) => g.key === 'solved').have, 43, 'only this week counts');
   assert.deepEqual(G.contributed, { a: true, b: false, c: false });
   assert.deepEqual(C.membersForDisplay(members).map((m) => m.display_name), ['Ayu', 'Bima', 'Zaki'], 'sorted by name, not score');
+});
+
+
+test('deepen: spot-the-error, explain, fading, strategy, sketch, prerequisites, what-if', async () => {
+  const D = await import('../src/engine/deepen.js');
+  const { QUESTIONS, QUESTION, TOPIC, instantiate } = await import('../src/data/bank.js');
+  const { grade } = await import('../src/engine/grade.js');
+  const { WHATIF } = await import('../src/data/whatif.js');
+  const { PREDICTIONS } = await import('../src/data/predictions.js');
+  const { LAB } = await import('../src/labs/index.js').catch(() => ({ LAB: null }));
+  for (let seed = 1; seed <= 60; seed++) {
+    const S = D.buildSpot(seed);
+    assert.ok(S.wrongStep >= 0 && S.wrongStep < S.steps.length);
+    assert.equal(S.reasons.length, 4);
+    assert.equal(new Set(S.reasons).size, 4, 'distinct reasons');
+    assert.ok(S.reasonAns >= 0);
+    assert.ok(S.steps.every((st) => st.text && !String(st.text).includes('undefined')), `${S.id}: step text`);
+    const E = D.buildExplain(seed);
+    for (const st of E.steps) { assert.equal(new Set(st.choices).size, 4, `${E.id}: distinct whys`); assert.ok(st.ans >= 0); }
+    const q = D.buildStrategy(seed);
+    assert.ok(q.ans >= 0 && q.ans < q.choices.length && /\$/.test(q.q));
+  }
+  for (let k = 0; k < D.STRATEGY_FAMILIES; k++) assert.ok(D.buildStrategy(7, k).sol[0][1].length > 10);
+  const F = D.buildFading(11);
+  assert.deepEqual(F.map((x) => x.revealed), [2, 1, 0]);
+  assert.equal(new Set(F.map((x) => x.q.baseId)).size, 1, 'same twin problem');
+  // sketsa: jawaban sempurna lulus, tanda terbalik gagal
+  const t = [3, 1, 0, -1, -3, -1, 0, 1, 3];
+  assert.ok(D.scoreSketch(t, t).pass);
+  assert.ok(!D.scoreSketch(t, t.map((v) => -v)).pass);
+  assert.ok(D.scoreSketch(t, t.map((v) => v * 1.2)).pass, 'small scale error tolerated');
+  // prasyarat setelah dua kesalahan beruntun
+  assert.equal(D.prereqSuggestion([{ topic: 'chain', ok: false }], 'chain'), null);
+  assert.deepEqual(D.prereqSuggestion([{ topic: 'chain', ok: false }, { topic: 'chain', ok: false }], 'chain'), TOPIC.chain.prereq);
+  assert.equal(D.prereqSuggestion([{ topic: 'chain', ok: false }, { topic: 'chain', ok: true }], 'chain'), null);
+  // estimasi
+  assert.equal(D.bucketOfValue(-2), 0); assert.equal(D.bucketOfValue(0.5), 1); assert.equal(D.bucketOfValue(7), 2); assert.equal(D.bucketOfValue(64), 3); assert.equal(D.bucketOfValue(1e3), 4);
+  // bagaimana-jika: setiap soal uraian punya satu, kunci valid
+  for (const q of QUESTIONS.filter((x) => x.fmt === 'uraian')) assert.ok(WHATIF[q.id], `whatif for ${q.id}`);
+  for (const [id, W] of Object.entries(WHATIF)) { assert.ok(QUESTION[id], id); assert.ok(W.ans >= 0 && W.ans < W.choices.length && W.why && W.ctx); }
+  for (const [lab, list] of Object.entries(PREDICTIONS)) for (const P of list) assert.ok(P.ans < P.choices.length && P.try && P.why, lab);
+});
+
+test('calibration: "sure but wrong" schedules the topic for immediate review', async () => {
+  const { recordAttempt, calibrationSummary } = await import('../src/engine/progress.js');
+  const s = defaultState();
+  recordAttempt(s, { qid: 'a', topic: 'chain', level: 2, ok: false, conf: 'sure', estOk: false }, 5000);
+  assert.equal(s.topics.chain.nextReview, 5000, 'due immediately');
+  const s2 = defaultState();
+  recordAttempt(s2, { qid: 'a', topic: 'chain', level: 2, ok: false, conf: 'unsure' }, 5000);
+  assert.ok(s2.topics.chain.nextReview == null || s2.topics.chain.nextReview > 5000, 'ordinary mistake is not pulled forward');
+  recordAttempt(s, { qid: 'b', topic: 'chain', level: 2, ok: true, conf: 'guess', estOk: true }, 6000);
+  const C = calibrationSummary(s);
+  assert.equal(C.sure, 0); assert.equal(C.guess, 100); assert.equal(C.est, 50); assert.equal(C.sureWrong, 1);
+});
+
+test('crew collaboration: rotating roles, misconception focus, quiz rounds, chain, sessions', async () => {
+  const C = await import('../src/engine/crew.js');
+  const members = [{ user_id: 'b', display_name: 'Zaki' }, { user_id: 'a', display_name: 'Ayu' }, { user_id: 'c', display_name: 'Bima' }];
+  const r49 = C.assignRoles(members, '2026-W49'), r50 = C.assignRoles(members, '2026-W50');
+  assert.equal(new Set(Object.values(r49).map((r) => r.id)).size, 3, 'distinct roles');
+  assert.notEqual(r49.a.id, r50.a.id, 'roles rotate weekly');
+  const rows = [
+    { user_id: 'a', week: 'W', misc: { sign: 3, 'chain-rule': 1 } },
+    { user_id: 'b', week: 'W', misc: { 'chain-rule': 2 } },
+    { user_id: 'c', week: 'W', misc: { 'chain-rule': 1, sign: 1 } },
+    { user_id: 'c', week: 'old', misc: { matrix: 9 } },
+  ];
+  const F = C.crewFocus(C.summarizeWeek(members, rows, 'W'));
+  assert.equal(F[0].fam, 'chain-rule'); assert.equal(F[0].members, 3);
+  assert.ok(!F.some((f) => f.fam === 'matrix'), 'only this week');
+  const S = C.quizSummary([{ round: 1, choice: 0 }, { round: 1, choice: 2 }, { round: 1, choice: 2 }, { round: 2, choice: 0 }], 4);
+  assert.deepEqual(S.r1, [1, 0, 2, 0]); assert.deepEqual(S.r2, [1, 0, 0, 0]); assert.equal(S.n1, 3); assert.equal(S.n2, 1);
+  const ch = C.chainStatus([{ step: 0, user_id: 'a', ok: true }, { step: 1, user_id: 'a', ok: false }], 5, members);
+  assert.equal(ch.cap, 2); assert.equal(ch.perMember.a, 2); assert.equal(ch.done, 1); assert.ok(!ch.complete);
+  const now = Date.UTC(2026, 11, 2, 10);
+  const sess = [{ starts_at: new Date(now - 10 * 60000).toISOString(), minutes: 25 }, { starts_at: new Date(now - 90 * 60000).toISOString(), minutes: 25 }];
+  assert.ok(C.activeSession(sess, now));
+  assert.equal(C.activeSession([sess[1]], now), null);
+  assert.deepEqual(C.presentMembers([{ user_id: 'a', seen_at: new Date(now - 30000).toISOString() }, { user_id: 'b', seen_at: new Date(now - 300000).toISOString() }], now), ['a']);
+  const st = C.weekStats({ log: {}, events: [], misc: { sign: { n: 4, resolved: null }, matrix: { n: 2, resolved: 123 } } }, now);
+  assert.deepEqual(st.misc, { sign: 4 }, 'only unresolved families, counts only');
 });
 

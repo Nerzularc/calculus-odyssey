@@ -320,7 +320,7 @@ math[display='block'] { margin: 0.6em 0; overflow-x: auto; overflow-y: hidden; p
 .hints { margin-top: 12px; display: grid; gap: 8px; }
 .hint { background: #fff6d8; border-left: 4px solid var(--gold-400); border-radius: 10px; padding: 10px 12px; animation: rise 0.3s; }
 .hint b { color: #8a5b0c; }
-.feedback { margin-top: 14px; border-radius: 14px; padding: 14px; animation: rise 0.3s; }
+.feedback { margin-top: 14px; border-radius: 14px; padding: 14px; animation: rise 0.3s; color: var(--ink-900); }
 .feedback.ok { background: #dcf5e6; border: 1px solid #8fd6ad; }
 .feedback.no { background: #fde6df; border: 1px solid #f0a896; }
 .feedback.info { background: #e4f1fb; border: 1px solid #a7c9e6; }
@@ -592,3 +592,46 @@ html.mk-open { scroll-padding-bottom: 280px; }
 body.mk-open .miu-dock { display: none; }
 
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+/* Asah Pemahaman */
+.meta-row { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 10px 0 2px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip-btn { border: 1.5px solid rgba(43,33,23,.2); background: rgba(255,255,255,.65); color: var(--ink-900); border-radius: 999px; padding: 6px 12px; font: 600 .88rem/1.2 var(--font-body); cursor: pointer; min-height: 34px; }
+.chip-btn:hover { border-color: var(--teal-500); }
+.chip-btn.on { background: #dcf5e6; border-color: #2f9e63; }
+.chip-btn.bad { background: #fbe1da; border-color: #d3573e; }
+.chip-btn:disabled { cursor: default; }
+.mode-card { color: inherit; text-decoration: none; transition: transform .15s, border-color .15s; }
+.mode-card:hover { transform: translateY(-2px); border-color: var(--teal-500); }
+.mode-card .big-ico { font-size: 2rem; }
+.spot-step.wrong-step { box-shadow: inset 4px 0 0 #d3573e; }
+.explain-step { padding: 10px 0; border-top: 1px dashed rgba(43,33,23,.2); }
+.explain-step .ex-tex { margin-bottom: 6px; }
+.whatif-card, .predict-card { margin-top: 12px; }
+.predict-card { margin-bottom: 14px; }
+.part.step.worked { opacity: .9; }
+.part.step.worked > *:not(.part-label):not(.step-fb) { display: none; }
+.sketch-lab canvas { display: block; width: 100%; border-radius: 12px; border: 1px solid rgba(43,33,23,.15); }
+
+/* Kru Kapal */
+.role-row { padding: 6px 0; border-bottom: 1px dashed rgba(255,255,255,.1); }
+.distr { display: grid; grid-template-columns: 28px 1fr 28px; gap: 8px; align-items: center; }
+.distr .bar { height: 10px; }
+.teach-body { margin-top: 8px; white-space: pre-wrap; overflow-wrap: break-word; }
+.chain-step { padding: 10px 12px; border-radius: 12px; border: 1px solid rgba(43,33,23,.15); background: rgba(255,255,255,.45); }
+.chain-step.ok { background: #dcf5e6; border-color: #8fd6ad; }
+.chain-input { margin: 8px 0; }
+.chain-input .keypad { display: none; }
+.done-card { opacity: .7; }
+
+/* Rumus inline yang panjang (mis. integral volume) tidak boleh melebarkan halaman di layar 320px:
+   wadahnya boleh digeser horizontal, persis seperti rumus blok. */
+.explain-step .ex-tex, .spot-step > span:last-child, .whatif-card, .predict-card .choice > span:last-child, .chain-step .spread > span:first-child, .teach-body {
+  min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden;
+}
+
+/* MathML di Chrome tidak memotong isinya walau diberi overflow, jadi wadahnya yang digeser.
+   Berlaku untuk teks soal, pilihan jawaban, umpan balik, dan solusi di semua mode. */
+.qstatement, .feedback, .solution, .hint, .part-label, .calnote, .whatif { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
+.choice { max-width: 100%; min-width: 0; }
+.choice > span:last-child { min-width: 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; }

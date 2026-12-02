@@ -20,9 +20,16 @@ Buka **SQL Editor → New query**, tempel isi [`supabase/schema.sql`](../supabas
 Skrip yang sama juga membuat dua fitur opsional:
 
 - **`pilot_events`**: log kejadian anonim untuk pilot. Baris hanya masuk bila pengguna mencentang persetujuan di halaman Pilot & Data. Pengguna hanya bisa menambah dan membaca barisnya sendiri; peneliti membaca semua baris dari **Table Editor** atau **SQL Editor** di dashboard (misalnya `select pid, type, at, data from pilot_events order by pid, at;`), lalu ekspor CSV.
-- **Kru Kapal**: tabel `crews`, `crew_members`, `crew_stats` dan fungsi `create_crew`, `join_crew`. Anggota hanya bisa membaca data kru tempat ia bergabung; kuota maksimal 5 orang dan "satu akun satu kru" ditegakkan di database, bukan hanya di aplikasi.
+- **Kru Kapal**: tabel `crews`, `crew_members`, `crew_stats`, tabel kolaborasi (`crew_posts`, `crew_ratings`, `crew_quiz`, `crew_quiz_answers`, `crew_chain`, `crew_chain_steps`, `crew_help`, `crew_hints`, `crew_bank`, `crew_sessions`, `crew_presence`) dan fungsi `create_crew`, `join_crew`, `advance_crew_quiz`, `crew_week_summary`. Anggota hanya bisa membaca data kru tempat ia bergabung, dan setiap orang hanya bisa menulis barisnya sendiri. Ketentuan yang ditegakkan di database, bukan hanya di aplikasi:
+  - **Tanpa papan peringkat**: `crew_stats` hanya bisa dibaca pemilik barisnya. Anggota lain mendapat total kru dan status "sudah berkontribusi" lewat RPC `crew_week_summary`, berurutan menurut waktu bergabung (bukan skor).
+  - **Maksimal 5 anggota, satu akun satu kru**: `join_crew` mengunci baris kru (`FOR UPDATE`), sehingga dua permintaan gabung bersamaan tidak bisa membuat kru berisi 6 orang.
+  - **Siklus hidup kru**: bila pembuat menghapus akunnya, kru tetap berjalan (`created_by` menjadi kosong); bila anggota terakhir keluar, kru terhapus otomatis dan kodenya bebas lagi.
+  - **Waktu dari server**: `updated_at` pada `crew_stats` dan `crew_chain_steps` selalu diisi jam server; nilai kiriman peramban ditimpa.
+  - **Validasi**: nomor minggu ISO 01–53, nama tidak boleh hanya spasi, kode kru 32 karakter (tanpa I, O, 0, 1), dan pesan galat yang ramah dari RPC.
 
-Skrip aman dijalankan ulang (memakai `if not exists` dan `drop policy if exists`), jadi untuk memperbarui proyek yang sudah ada cukup jalankan seluruh isinya lagi.
+Skrip aman dijalankan ulang (memakai `if not exists` dan `drop policy if exists`), jadi untuk memperbarui proyek yang sudah ada cukup jalankan seluruh isinya lagi. Bagian **Pengerasan** di akhir skrip juga memperbarui tabel lama (kebijakan, constraint, trigger, indeks) dan menghapus kru tanpa anggota. Bila ada baris lama yang melanggar aturan baru, skrip tidak gagal: muncul `NOTICE`, dan aturan tetap berlaku untuk data baru.
+
+> **Penting setelah memperbarui kode situs:** versi frontend terbaru membaca statistik kru lewat `crew_week_summary`. Jalankan ulang `schema.sql` **sebelum atau bersamaan** dengan unggahan kode baru, karena tanpa fungsi itu halaman Kru akan menampilkan "Gagal memuat kru".
 
 ## 3. Kunci API → `src/config.js`
 

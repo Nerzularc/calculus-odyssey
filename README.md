@@ -32,7 +32,9 @@ Petualangan RPG untuk menguasai **Kalkulus 1 ITS dalam 14 hari**: limit, turunan
 - **Arena Boss & simulasi ujian**: Kuis 1, ETS, Kuis 2, EAS (100 menit, cakupan/durasi/jumlah soal bisa diatur) dalam dua format: **format ITS** (3–6 nomor uraian berubrik, urut seperti lembar soal, nilai 0–100 dari poin rubrik) atau **latihan kecepatan** (12–14 soal campuran), ujian akhir Hari 14, navigasi soal, tanda ragu-ragu, konfirmasi pengumpulan, timer yang bertahan saat halaman dimuat ulang, penilaian parsial soal multi-bagian, analisis per topik, dan tinjauan lengkap (yang diuji, konsep, letak kekeliruan, solusi, soal serupa).
 - **Analitik**: akurasi per topik, tren 14 hari, waktu belajar aktif, distribusi kesulitan, progresi penguasaan, peringkat kelemahan, estimasi kesiapan berbasis bukti (tanpa menjanjikan nilai).
 - **Bank Soal Kontribusi**: mahasiswa/asisten/dosen menulis soal sendiri dengan pratinjau langsung dan **validasi otomatis tanpa AI** (kunci diterima penilai, jawaban keliru benar-benar keliru, TeX terbaca, tidak duplikat, kunci dicocokkan dengan turunan/anti-turunan/integral/limit/akar yang dihitung numerik). Soal bisa diekspor/impor sebagai JSON; impor memvalidasi ulang setiap soal. Soal kontribusi hanya dipakai di latihan, tidak di ujian simulasi.
-- **Kru Kapal** (butuh akun): kelompok 3–5 orang dengan kode gabung dan target bersama mingguan (soal benar, review, uraian) yang menyesuaikan jumlah anggota. Sengaja tanpa papan peringkat: hanya kemajuan kolektif dan status “sudah ikut mendayung”.
+- **Asah Pemahaman** (`#/asah`, tanpa AI): **Temukan Kesalahan** (solusi uraian dengan satu langkah keliru yang nyata, pilih langkah dan alasannya), **Jelaskan Langkah** (pilih alasan yang membenarkan tiap langkah), **Contoh Memudar** (tiga soal kembar: dua langkah dicontohkan, lalu satu, lalu mandiri), **Pilih Strategi** (tentukan metode sebelum menghitung), **Bagaimana Jika?** (variasi satu syarat soal uraian), dan **Sketsa Turunan** (gambar f′ dari grafik f, dinilai dari tanda dan besar relatif).
+- **Kalibrasi keyakinan & perkiraan**: sebelum memeriksa, pilih *yakin / ragu / menebak* dan perkiraan kasar besar jawaban; jawaban "yakin tapi salah" langsung dijadwalkan ulang. **Tebak dulu** di setiap lab (prediksi → amati → jelaskan). **Kembali ke prasyarat** otomatis setelah dua kali meleset di percobaan pertama.
+- **Kru Kapal** (butuh akun): kelompok 2–5 orang dengan kode gabung dan target bersama mingguan yang menyesuaikan jumlah anggota, peran bergilir mingguan, fokus miskonsepsi kru (agregat anonim), **Kuis Kru dua putaran** (*Peer Instruction*), **Ajari Kru** (penjelasan dinilai teman dengan rubrik), **Uraian Berantai** (tiap anggota mengerjakan langkah berbeda), **Minta Petunjuk** (hanya templat petunjuk + rumus, bukan jawaban), **Bank Soal Kru** (divalidasi ulang otomatis), dan **Belajar Bareng** (timer fokus bersama). Sengaja tanpa papan peringkat dan tanpa obrolan bebas; skor per anggota tidak pernah dikirim ke anggota lain (RLS + RPC agregat).
 - **Pilot & Data**: persetujuan eksplisit, kode peserta anonim, tes awal dan tes akhir bentuk paralel (16 soal isomorfik dengan angka berbeda), gain ternormalisasi Hake, log kejadian lokal yang bisa diekspor CSV/JSON, dan unggahan anonim ke Supabase hanya bila setuju.
 - **Progres tersimpan** di localStorage, dengan skema berversi + migrasi, cadangan otomatis bila data korup, serta **ekspor/impor JSON**.
 - Responsif (navigasi samping desktop, navigasi bawah mobile), navigasi keyboard, dukungan *reduced motion*.
@@ -56,12 +58,14 @@ src/
   main.js, app.js          router, shell, store global, pemrosesan event hadiah
   math/                    expr.js (parser), tex.js (LaTeX→MathML), numeric.js
   engine/                  grade.js (validasi), progress.js (penguasaan, XP, review, misi, pencapaian),
-                           world.js (pulau, adaptif), exam.js, campaign.js, store.js (localStorage)
+                           world.js (pulau, adaptif), exam.js, campaign.js, store.js (localStorage),
+                           deepen.js (Asah Pemahaman, kalibrasi), crew.js (Kru Kapal, logika murni)
   data/                    islands.js, topics-a/b.js (pelajaran), q-*.js (bank soal), formulas.js, dialog.js, bank.js
-  labs/                    labs2d.js (10 lab), disk3d.js (lab unggulan), index.js
+  labs/                    labs2d.js (10 lab), disk3d.js (lab unggulan), sketch.js (sketsa turunan), index.js
   ui/                      art.js (ilustrasi SVG), question.js, practice.js, plot.js, dom.js
-  pages/                   landing, dashboard, map, learn, arena, lab, boss, campaign, progress, formulas, mistakes, settings
-tests/                     bank.test.mjs (verifikasi kunci jawaban), engine.test.mjs
+  pages/                   landing, dashboard, map, learn, arena, lab, boss, campaign, progress, formulas, mistakes,
+                           settings, asah, kru, bank, pilot, account
+tests/                     bank.test.mjs (verifikasi kunci jawaban), engine.test.mjs, imports.test.mjs
 references/sources.md      sumber, pengaruh, lisensi
 docs/                      curriculum-matrix.md, art/*.svg
 scripts/gen-docs.mjs       menghasilkan docs dari data
@@ -83,7 +87,7 @@ ES modules tidak berjalan dari `file://`, jadi gunakan server lokal sederhana (a
 npm test     # = node --test tests/*.test.mjs  (Node ≥ 20, tanpa npm install)
 ```
 
-229 tes mencakup: setiap soal (kunci diterima, setiap "jawaban salah" memang ditolak, rumus bisa dirender), **verifikasi independen** kunci jawaban (turunan numerik, integral Simpson, limit, akar persamaan, maksimum), 65 generator × 30 benih, rubrik uraian (nilai parsial per langkah), susunan ujian format ITS untuk Kuis 1/ETS/Kuis 2/EAS, pemetaan miskonsepsi dan jadwal review-nya, validator soal kontribusi (termasuk seluruh bank bawaan), log pilot dan gain, logika target kru, langkah latihan terbimbing, validator ekspresi (bentuk setara diterima, bentuk mirip tapi salah ditolak), persistensi + impor/ekspor + pemulihan data korup, kriteria penguasaan & review berjarak, anti-farming XP, runtun pemaaf, timer & penilaian ujian, pembukaan pulau, pemilihan soal adaptif, dan kampanye.
+233 tes mencakup: setiap soal (kunci diterima, setiap "jawaban salah" memang ditolak, rumus bisa dirender), **verifikasi independen** kunci jawaban (turunan numerik, integral Simpson, limit, akar persamaan, maksimum), 65 generator × 30 benih, rubrik uraian (nilai parsial per langkah), susunan ujian format ITS untuk Kuis 1/ETS/Kuis 2/EAS, pemetaan miskonsepsi dan jadwal review-nya, validator soal kontribusi (termasuk seluruh bank bawaan), log pilot dan gain, logika kru (target dari ringkasan agregat, peran bergilir, fokus miskonsepsi, kuis dua putaran, uraian berantai, sesi bersama), pembangun Asah Pemahaman (temukan kesalahan, jelaskan langkah, contoh memudar, strategi, sketsa, prasyarat), kalibrasi keyakinan, pemeriksaan bahwa setiap impor antarmodul benar-benar diekspor, langkah latihan terbimbing, validator ekspresi (bentuk setara diterima, bentuk mirip tapi salah ditolak), persistensi + impor/ekspor + pemulihan data korup, kriteria penguasaan & review berjarak, anti-farming XP, runtun pemaaf, timer & penilaian ujian, pembukaan pulau, pemilihan soal adaptif, dan kampanye.
 
 ## Deploy ke GitHub Pages
 

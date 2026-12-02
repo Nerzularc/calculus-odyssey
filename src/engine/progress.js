@@ -133,8 +133,19 @@ export function recordAttempt(state, att, now = Date.now()) {
     events.push({ type: 'mastery', topic: att.topic, level: ts.level });
   } else if (ts.level < before) events.push({ type: 'mastery-down', topic: att.topic, level: ts.level });
 
+  // Kalibrasi keyakinan & perkiraan
+  if (att.conf || att.estOk != null) {
+    const C = state.calib || (state.calib = { sure: { n: 0, ok: 0 }, unsure: { n: 0, ok: 0 }, guess: { n: 0, ok: 0 }, est: { n: 0, ok: 0 }, sureWrong: 0 });
+    if (att.conf && C[att.conf]) { C[att.conf].n++; if (firstOk) C[att.conf].ok++; }
+    if (att.conf === 'sure' && !att.ok) {
+      C.sureWrong++;
+      const tsx = topicState(state, att.topic);
+      tsx.nextReview = now; // yakin tapi salah: review topik ini segera
+    }
+    if (att.estOk != null) { C.est.n++; if (att.estOk) C.est.ok++; }
+  }
   logEvent(state, 'attempt', { qid: att.qid, topic: att.topic, fmt: att.fmt, lvl: att.level, mode: att.mode || 'practice', ok: !!att.ok, hint: !!att.hint,
-    ...(att.total ? { score: att.score, total: att.total } : {}), ...(att.tags?.length ? { tags: att.tags } : {}), ...(att.reviewTag ? { review: att.reviewTag } : {}), ...(att.variant ? { variant: true } : {}) }, now);
+    ...(att.total ? { score: att.score, total: att.total } : {}), ...(att.tags?.length ? { tags: att.tags } : {}), ...(att.reviewTag ? { review: att.reviewTag } : {}), ...(att.conf ? { conf: att.conf } : {}), ...(att.variant ? { variant: true } : {}) }, now);
   // Miskonsepsi: catat keluarga kesalahan; review berjarak per miskonsepsi.
   if (att.tags?.length) noteMisconceptions(state, att.tags, att.topic, now);
   if (att.reviewTag) reviewMisconception(state, att.reviewTag, firstOk, now, events);
@@ -313,5 +324,27 @@ export function dueMisconceptions(state, now = Date.now()) {
 export function misconceptionList(state) {
   return Object.entries(state.misc || {}).map(([fam, m]) => ({ fam, ...m, info: MISC[fam] || { name: fam, fix: '' } }))
     .sort((a, b) => (a.resolved ? 1 : 0) - (b.resolved ? 1 : 0) || b.n - a.n || b.last - a.last);
+}
+
+export function logWhatIf(state, { ok, id }, now = Date.now()) {
+  const W = state.deepen || (state.deepen = {});
+  const w = W.whatif || (W.whatif = { n: 0, ok: 0 });
+  w.n++; if (ok) w.ok++;
+  logEvent(state, 'whatif', { qid: id, ok: !!ok }, now);
+}
+/** Catat hasil latihan pendalaman (temukan kesalahan, jelaskan langkah, strategi, sketsa, prediksi lab). */
+export function logDeepen(state, kind, { ok, score = null, total = null, topic = null, fam = null } = {}, now = Date.now()) {
+  const W = state.deepen || (state.deepen = {});
+  const w = W[kind] || (W[kind] = { n: 0, ok: 0 });
+  w.n++; if (ok) w.ok++;
+  if (fam && !ok) noteMisconceptions(state, [fam], topic, now);
+  if (ok) award(state, `deepen:${kind}:${dayKey(now)}:${w.n}`, 4, null, []);
+  logEvent(state, 'deepen', { kind, ok: !!ok, ...(score != null ? { score, total } : {}), ...(topic ? { topic } : {}) }, now);
+}
+/** Ringkasan kalibrasi: akurasi per tingkat keyakinan. */
+export function calibrationSummary(state) {
+  const C = state.calib || {};
+  const rate = (x) => (x && x.n ? Math.round((x.ok / x.n) * 100) : null);
+  return { sure: rate(C.sure), unsure: rate(C.unsure), guess: rate(C.guess), est: rate(C.est), n: (C.sure?.n || 0) + (C.unsure?.n || 0) + (C.guess?.n || 0), sureWrong: C.sureWrong || 0 };
 }
 

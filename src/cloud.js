@@ -1,3 +1,4 @@
+import { isoWeek } from './engine/crew.js';
 // Integrasi Supabase: login Google, email/password, daftar, lupa password, dan sinkronisasi progres.
 // Memakai alur PKCE sehingga token kembali lewat ?code= (tidak bertabrakan dengan router hash #/...).
 import { SUPABASE_URL, SUPABASE_KEY, SUPABASE_SDK } from './config.js';
@@ -111,13 +112,15 @@ export async function myCrew() {
   const { data: mem, error } = await c.from('crew_members').select('crew_id').eq('user_id', user.id).maybeSingle();
   if (error) throw error;
   if (!mem) return null;
-  const [{ data: crew, error: e1 }, { data: members, error: e2 }, { data: stats, error: e3 }] = await Promise.all([
+  // Statistik kru hanya diambil sebagai agregat lewat RPC: baris skor anggota lain tidak pernah
+  // dikirim ke peramban (RLS crew_stats hanya mengizinkan membaca baris milik sendiri).
+  const [{ data: crew, error: e1 }, { data: members, error: e2 }, { data: summary, error: e3 }] = await Promise.all([
     c.from('crews').select('id, name, code, created_by').eq('id', mem.crew_id).single(),
-    c.from('crew_members').select('user_id, display_name, joined_at').eq('crew_id', mem.crew_id),
-    c.from('crew_stats').select('user_id, week, solved, reviews, essays, minutes').eq('crew_id', mem.crew_id),
+    c.from('crew_members').select('user_id, display_name, joined_at').eq('crew_id', mem.crew_id).order('joined_at', { ascending: true }),
+    c.rpc('crew_week_summary', { p_crew: mem.crew_id, p_week: isoWeek() }),
   ]);
   if (e1 || e2 || e3) throw e1 || e2 || e3;
-  return { crew, members, stats, me: user.id };
+  return { crew, members, summary, me: user.id };
 }
 export async function createCrew(name, display) {
   const c = await getClient();
@@ -139,7 +142,41 @@ export async function leaveCrew(crewId) {
 export async function pushCrewStats(crewId, st) {
   if (!user || !crewId) return;
   const c = await getClient();
-  const { error } = await c.from('crew_stats').upsert({ crew_id: crewId, user_id: user.id, week: st.week, solved: st.solved, reviews: st.reviews, essays: st.essays, minutes: Math.min(st.minutes, 10080), updated_at: new Date().toISOString() });
+  const { error } = await c.from('crew_stats').upsert({ crew_id: crewId, user_id: user.id, week: st.week, solved: st.solved, reviews: st.reviews, essays: st.essays, minutes: Math.min(st.minutes, 10080), misc: st.misc || {} }); // updated_at diisi server (trigger)
+  if (error) throw error;
+}
+
+// Akses umum tabel kolaborasi kru (RLS di database membatasi ke anggota kru).
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => ((Math.random() * 16) | 0).toString(16)));
+export async function crewRows(table, crewId) {
+  const c = await getClient();
+  const { data, error } = await c.from(table).select('*').eq('crew_id', crewId);
+  if (error) throw error;
+  return data || [];
+}
+export async function crewInsert(table, crewId, row) {
+  const c = await getClient();
+  const full = { ...row, crew_id: crewId, user_id: user.id };
+  if (['crew_posts', 'crew_quiz', 'crew_chain', 'crew_help', 'crew_bank', 'crew_sessions'].includes(table) && !full.id) full.id = uuid();
+  const { error } = await c.from(table).insert(full);
+  if (error) throw error;
+  return full;
+}
+export async function crewUpsert(table, crewId, row) {
+  const c = await getClient();
+  const { error } = await c.from(table).upsert({ ...row, crew_id: crewId, user_id: user.id });
+  if (error) throw error;
+}
+export async function crewUpdate(table, match, patch) {
+  const c = await getClient();
+  let q = c.from(table).update(patch);
+  for (const [k, v] of Object.entries(match)) q = q.eq(k, v);
+  const { error } = await q;
+  if (error) throw error;
+}
+export async function advanceQuiz(quizId, round) {
+  const c = await getClient();
+  const { error } = await c.rpc('advance_crew_quiz', { p_quiz: quizId, p_round: round });
   if (error) throw error;
 }
 
