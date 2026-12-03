@@ -21,16 +21,17 @@ import * as Pilot from './pages/pilot.js';
 import * as Bank from './pages/bank.js';
 import * as Kru from './pages/kru.js';
 import * as Asah from './pages/asah.js';
+import * as Badai from './pages/badai.js';
 import { registerCustom } from './data/bank.js';
 import { startCloudSync } from './cloudsync.js';
 import { cloudEnabled, currentUser } from './cloud.js';
 
 const NAV = [
   ['dashboard', '🏠', 'Dasbor'], ['map', '🗺️', 'Peta Petualangan'], ['campaign', '📅', 'Kampanye 14 Hari'], ['learn', '📜', 'Ruang Belajar'],
-  ['arena', '⚔️', 'Arena Soal'], ['asah', '🧠', 'Asah Pemahaman'], ['lab', '🔬', 'Laboratorium'], ['boss', '🐉', 'Arena Boss & Ujian'], ['kru', '⛵', 'Kru Kapal'], 'sep',
+  ['arena', '⚔️', 'Arena Soal'], ['asah', '🧠', 'Asah Pemahaman'], ['badai', '🌩️', 'Simulasi Badai'], ['lab', '🔬', 'Laboratorium'], ['boss', '🐉', 'Arena Boss & Ujian'], ['kru', '⛵', 'Kru Kapal'], 'sep',
   ['formulas', '📖', 'Jurnal Rumus'], ['mistakes', '🛠️', 'Jurnal Kesalahan'], ['progress', '📈', 'Progres & Analitik'], ['pilot', '🧪', 'Pilot & Data'], ['bank', '✍️', 'Bank Soal Kontribusi'], ['akun', '👤', 'Akun & Sinkronisasi'], ['settings', '⚙️', 'Pengaturan'],
 ];
-const ROUTES = { dashboard: Dashboard, map: MapPage, learn: Learn, arena: Arena, lab: Lab, formulas: Formulas, mistakes: Mistakes, boss: Boss, progress: Progress, campaign: Campaign, settings: Settings, akun: Account, pilot: Pilot, bank: Bank, kru: Kru, asah: Asah };
+const ROUTES = { dashboard: Dashboard, map: MapPage, learn: Learn, arena: Arena, lab: Lab, formulas: Formulas, mistakes: Mistakes, boss: Boss, progress: Progress, campaign: Campaign, settings: Settings, akun: Account, pilot: Pilot, bank: Bank, kru: Kru, asah: Asah, badai: Badai };
 const TITLES = { dashboard: 'Dasbor Kapten', map: 'Peta Kepulauan', learn: 'Ruang Belajar', arena: 'Arena Soal', lab: 'Laboratorium Matematika', formulas: 'Jurnal Rumus', mistakes: 'Jurnal Kesalahan', boss: 'Arena Boss & Simulasi Ujian', progress: 'Progres & Analitik', campaign: 'Kampanye 14 Hari', settings: 'Pengaturan', akun: 'Akun & Sinkronisasi' };
 
 const root = document.getElementById('app');

@@ -189,7 +189,7 @@ export function friendlyError(e) {
   if (/Password should be at least/i.test(m)) return 'Password terlalu pendek (minimal 8 karakter).';
   if (/rate limit/i.test(m)) return 'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.';
   if (/sudah tergabung|tidak ditemukan|sudah penuh|Harus masuk/i.test(m)) return m.replace(/^.*?(Kamu|Kode|Kru|Harus)/, '$1');
-  if (/relation .*crew|crew_members|does not exist/i.test(m)) return 'Fitur Kru belum disiapkan di database. Jalankan ulang supabase/schema.sql.';
+  if (/relation .*crew|crew_members|does not exist|crew_week_summary|Could not find the function/i.test(m)) return 'Fitur Kru belum disiapkan di database. Jalankan ulang supabase/schema.sql.';
   if (/not authorized|Email address not authorized/i.test(m)) return 'Server email belum dikonfigurasi (Supabase default hanya mengirim ke anggota tim). Admin perlu memasang custom SMTP.';
   if (/provider is not enabled/i.test(m)) return 'Login Google belum diaktifkan di Supabase.';
   if (/Failed to fetch|NetworkError|import/i.test(m)) return 'Tidak bisa terhubung ke server. Periksa koneksi internet.';

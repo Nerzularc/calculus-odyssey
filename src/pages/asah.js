@@ -15,6 +15,7 @@ const MODES = {
   strategy: { icon: '🧭', name: 'Pilih Strategi', desc: 'Kilat dan campur: tentukan metodenya tanpa menghitung.', n: 10 },
   whatif: { icon: '🤔', name: 'Bagaimana Jika?', desc: 'Prediksi apa yang berubah bila satu bagian soal diubah.', n: 6 },
   sketch: { icon: '✏️', name: 'Sketsa Turunan', desc: 'Gambar grafik f′ dari grafik f dengan menyeret titik.', link: '#/lab/sketch' },
+  badai: { icon: '🌩️', name: 'Simulasi Badai', desc: '100 soal sulit Limit & Turunan: animasi makna, tebak langkah demi langkah, lalu jawaban akhir.', link: '#/badai' },
 };
 
 export function render(root, { app, params }) {
