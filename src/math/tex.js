@@ -11,7 +11,7 @@ const IDENT = { infty: '∞', emptyset: '∅', varnothing: '∅', partial: '∂'
 const OPS = {
   cdot: '⋅', times: '×', div: '÷', pm: '±', mp: '∓', le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠',
   approx: '≈', to: '→', rightarrow: '→', leftarrow: '←', Rightarrow: '⇒', implies: '⇒', iff: '⇔',
-  Leftrightarrow: '⇔', in: '∈', notin: '∉', cup: '∪', cap: '∩', subset: '⊂', subseteq: '⊆', circ: '∘',
+  Leftrightarrow: '⇔', leftrightarrow: '↔', in: '∈', notin: '∉', cup: '∪', cap: '∩', subset: '⊂', subseteq: '⊆', circ: '∘',
   lt: '<', gt: '>', mid: '∣', sim: '∼', equiv: '≡', cdots: '⋯', ldots: '…', dots: '…', vdots: '⋮',
   forall: '∀', exists: '∃', neg: '¬', perp: '⊥', parallel: '∥', setminus: '∖', mapsto: '↦', star: '⋆',
   nearrow: '↗', searrow: '↘', uparrow: '↑', downarrow: '↓', lvert: '|', rvert: '|', vert: '|', langle: '⟨', rangle: '⟩', lfloor: '⌊', rfloor: '⌋', bullet: '∙', square: '□', Box: '□', checkmark: '✓', triangle: '△', angle: '∠', degree: '°', perp: '⊥', parallel: '∥',
@@ -158,6 +158,9 @@ class TexParser {
         const r = this.delim();
         return { ml: `<mrow>${l ? `<mo stretchy="true" fence="true">${esc(l)}</mo>` : ''}${inner.join('')}${r ? `<mo stretchy="true" fence="true">${esc(r)}</mo>` : ''}</mrow>` };
       }
+      if (cmd === 'underbrace') return { ml: `<munder accentunder="true"><mrow>${this.arg()}</mrow><mo stretchy="true">⏟</mo></munder>`, limits: true };
+      if (cmd === 'hline') return { ml: '' };
+      if (cmd === 'xrightarrow') return { ml: `<mover><mo stretchy="true" minsize="3em">→</mo><mrow><mstyle scriptlevel="1">${this.arg()}</mstyle></mrow></mover>` };
       if (['big', 'Big', 'bigg', 'Bigg', 'bigl', 'bigr', 'Bigl', 'Bigr'].includes(cmd)) {
         const d = this.delim();
         return { ml: `<mo minsize="1.6em" maxsize="1.6em">${esc(d)}</mo>` };
@@ -196,7 +199,8 @@ function mrow(parts) { return parts.length === 1 ? parts[0] : `<mrow>${parts.joi
 
 export function texToMathML(tex, display = false) {
   try {
-    const p = new TexParser(String(tex), display);
+    const src = String(tex).replace(/\\begin\{array\}\{[^}]*\}/g, '\\begin{matrix}').replace(/\\end\{array\}/g, '\\end{matrix}');
+    const p = new TexParser(src, display);
     const body = p.seq(null).join('');
     return `<math${display ? ' display="block"' : ''}><mrow>${body}</mrow></math>`;
   } catch (e) {
